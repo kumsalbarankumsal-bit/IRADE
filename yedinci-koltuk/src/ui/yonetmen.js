@@ -1,0 +1,22 @@
+// Yönetmen: tuval ile arayüz arasındaki tek köprü
+import {Motor} from '../sahne/motor.js';
+import {kureKur} from '../sahne/kure.js';
+import {VAKA_SAHNE} from '../sahne/vaka/index.js';
+import {salonKur} from '../sahne/salon.js';
+import {kasaKur} from '../sahne/kasa.js';
+import {disliKur} from '../sahne/disli.js';
+import {depoKur, depo} from '../depo.js';
+import {ses} from '../ses.js';
+export let motor = null;
+export function motorKur(tuval) { motor = new Motor(tuval, {yalin: depo.al().ayar.yalin}); for (const [k, f] of Object.entries({kure: kureKur, salon: salonKur, kasa: kasaKur, disli: disliKur, ...VAKA_SAHNE})) motor.ekle(k, f); return motor; }
+/** Ekran durumu: rota = {ad, ...} */
+export const ekran = depoKur({rota: {ad: 'yukle'}, seans: null, kart: null, bildirim: null});
+export const git = rota => ekran.yaz({rota: typeof rota === 'string' ? {ad: rota} : rota});
+export async function sahneye(ad, o = {}) { if (!motor) return; const y = await motor.git(ad, o); return y; }
+export const api = () => motor?.sahne?.api;
+/** Panel açıkken sahneyi boş alana ortala */
+export function kaydir(acik, sure = 1.1, en = 530) { const s = motor?.sahne; if (!s?.rig) return; const o = acik ? Math.min(.62, en / innerWidth) : 0; s.rig.git({x: -o / 2, z: 1 + o * .62}, sure, 'power2.inOut'); }
+export const sars = (g = .5, s = .35) => motor?.sarsinti(g, s);
+/** Bir sonraki sahneyi arka planda hazırla */
+export function onHazir(ad) { const is = () => { try { const s = motor.al(ad); motor.r.compile(s.sahne, s.kamera); } catch (e) { console.warn('ön hazırlık', e); } }; (window.requestIdleCallback || (f => setTimeout(f, 200)))(is, {timeout: 1500}); }
+export function bildir(t) { ekran.yaz({bildirim: {t, z: Date.now()}}); ses.tik(1.4); setTimeout(() => ekran.yaz(d => d.bildirim?.t === t ? {bildirim: null} : null), 4200); }

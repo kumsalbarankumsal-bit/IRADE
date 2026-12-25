@@ -13,6 +13,7 @@
     "@fontsource-variable/bodoni-moda": "^6.0.0",
     "@fontsource-variable/instrument-sans": "^6.0.0",
     "@fontsource/caveat": "^6.0.0",
+    "@fontsource/courier-prime": "^6.0.0",
     "all-the-cities": "^3.1.0",
     "esbuild": "^0.28.2",
     "gsap": "^3.15.1",

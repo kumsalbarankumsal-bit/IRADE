@@ -6,4 +6,5 @@ const ay = {entryPoints: {uygulama: K + '/src/giris.jsx', ...(gel ? {dene: K + '
 const kok = f => fs.existsSync(f); if (!kok(ay.entryPoints.uygulama)) delete ay.entryPoints.uygulama; if (gel && !kok(K + '/src/dene.js')) delete ay.entryPoints.dene;
 fs.writeFileSync(CIK + '/index.html', fs.existsSync(K + '/src/index.html') ? fs.readFileSync(K + '/src/index.html') : '');
 fs.writeFileSync(CIK + '/dene.html', '<!doctype html><meta charset=utf-8><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style><canvas id=t></canvas><script type=module src=dene.js></script>');
+fs.cpSync(K + '/node_modules/mathlive/fonts', CIK + '/v/mathlive', {recursive: true});
 const r = await build(ay); const b = Object.entries(r.metafile.outputs).map(([k, v]) => [path.basename(k), Math.round(v.bytes / 1024)]).filter(x => x[1] > 60); console.log('derlendi', b.map(x => x.join(' ') + ' KB').join(' | '));

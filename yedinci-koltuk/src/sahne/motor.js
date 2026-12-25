@@ -50,7 +50,7 @@ void main(){
     this.r.setPixelRatio(d); this.r.setSize(w, h, false); const W = Math.round(w * d), H = Math.round(h * d); this.A.setSize(W, H); this.B.setSize(W, H);
     let x = W, y = H; for (const t of this.isi) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); t.setSize(x, y); }
     ortak.uCoz.value.set(W, H); ortak.uD.value = d; this.mSon.uniforms.oran.value = w / h; this.oran = w / h;
-    for (const s of Object.values(this.sahneler)) this.kameraBoy(s);
+    for (const s of Object.values(this.sahneler)) if (s) this.kameraBoy(s);
   }
   kameraBoy(s) { if (!s.kamera) return; s.kamera.aspect = this.oran; s.boy?.(this.oran); s.kamera.updateProjectionMatrix(); }
   ekle(ad, kur) { this.sahneler[ad] ??= null; this.kurucu ??= {}; this.kurucu[ad] = kur; }
@@ -105,17 +105,17 @@ void main(){
 /** Kamera kolu: yumuşak hedefler, hafif el titremesi, işaretçiye göre paralaks */
 export class Rig {
   constructor(kamera, {p = [0, 0, 5], b = [0, 0, 0], fov = 35, sal = .12, par = .35} = {}) {
-    this.k = kamera; this.p = new THREE.Vector3(...p); this.b = new THREE.Vector3(...b); this.f = {v: fov}; this.sal = sal; this.par = par; this.t = Math.random() * 9; this.rol = {v: 0}; this.x = {v: 0}; this.y = {v: 0}; this._b = new THREE.Vector3(); this._s = new THREE.Vector3(); this._u = new THREE.Vector3(); this.guncel(0, {x: 0, y: 0});
+    this.k = kamera; this.p = new THREE.Vector3(...p); this.b = new THREE.Vector3(...b); this.f = {v: fov}; this.sal = sal; this.par = par; this.t = Math.random() * 9; this.rol = {v: 0}; this.x = {v: 0}; this.y = {v: 0}; this.z = {v: 1}; this._b = new THREE.Vector3(); this._s = new THREE.Vector3(); this._u = new THREE.Vector3(); this.guncel(0, {x: 0, y: 0});
   }
-  kes({p, b, fov, x, y}) { gsap.killTweensOf([this.p, this.b, this.f, this.x, this.y]); if (p) this.p.set(...p); if (b) this.b.set(...b); if (fov) this.f.v = fov; if (x != null) this.x.v = x; if (y != null) this.y.v = y; }
-  git({p, b, fov, rol, x, y}, sure = 2, ease = 'power3.inOut') { const o = {duration: sure, ease, overwrite: 'auto'}; const l = [];
-    if (p) l.push(gsap.to(this.p, {x: p[0], y: p[1], z: p[2], ...o})); if (b) l.push(gsap.to(this.b, {x: b[0], y: b[1], z: b[2], ...o})); if (fov) l.push(gsap.to(this.f, {v: fov, ...o})); if (rol != null) l.push(gsap.to(this.rol, {v: rol, ...o})); if (x != null) l.push(gsap.to(this.x, {v: x, ...o})); if (y != null) l.push(gsap.to(this.y, {v: y, ...o})); return l.length ? l[0] : null; }
+  kes({p, b, fov, x, y, z}) { gsap.killTweensOf([this.p, this.b, this.f, this.x, this.y, this.z]); if (p) this.p.set(...p); if (b) this.b.set(...b); if (fov) this.f.v = fov; if (x != null) this.x.v = x; if (y != null) this.y.v = y; if (z != null) this.z.v = z; }
+  git({p, b, fov, rol, x, y, z}, sure = 2, ease = 'power3.inOut') { const o = {duration: sure, ease, overwrite: 'auto'}; const l = [];
+    if (p) l.push(gsap.to(this.p, {x: p[0], y: p[1], z: p[2], ...o})); if (b) l.push(gsap.to(this.b, {x: b[0], y: b[1], z: b[2], ...o})); if (fov) l.push(gsap.to(this.f, {v: fov, ...o})); if (rol != null) l.push(gsap.to(this.rol, {v: rol, ...o})); if (x != null) l.push(gsap.to(this.x, {v: x, ...o})); if (y != null) l.push(gsap.to(this.y, {v: y, ...o})); if (z != null) l.push(gsap.to(this.z, {v: z, ...o})); return l.length ? l[0] : null; }
   guncel(dt, i) {
     this.t += dt; const k = this.k, d = this.p.distanceTo(this.b), s = this.sal * d * .012, t = this.t; this._b.copy(this.b); this._s.copy(this.p);
     this._u.subVectors(this.b, this.p).normalize(); const sag = this._r ??= new THREE.Vector3(); sag.crossVectors(this._u, k.up).normalize(); const ust = this._w ??= new THREE.Vector3(); ust.crossVectors(sag, this._u);
     this._s.addScaledVector(sag, i.x * this.par * d * .04 + Math.sin(t * .31) * s + Math.sin(t * .73) * s * .4).addScaledVector(ust, i.y * this.par * d * .03 + Math.cos(t * .27) * s + Math.sin(t * .61) * s * .4);
     k.position.copy(this._s); k.lookAt(this._b); if (this.rol.v) k.rotateZ(this.rol.v);
     // görüş merkezini kaydır: panel açıkken sahne boş alanda ortalansın (x,y: ekran genişliği/yüksekliği oranı)
-    k.fov = this.f.v; if (this.x.v || this.y.v) k.setViewOffset(1000, 1000 / (k.aspect || 1), this.x.v * 1000, this.y.v * 1000 / (k.aspect || 1), 1000, 1000 / (k.aspect || 1)); else k.clearViewOffset(); k.updateProjectionMatrix(); k.updateMatrixWorld();
+    k.fov = this.f.v; const z = this.z.v, a = k.aspect || 1; if (this.x.v || this.y.v || z !== 1) k.setViewOffset(1000, 1000 / a, this.x.v * 1000 * z - (z - 1) * 500, (this.y.v * 1000 * z - (z - 1) * 500) / a, 1000 * z, 1000 * z / a); else k.clearViewOffset(); k.updateProjectionMatrix(); k.updateMatrixWorld();
   }
 }
