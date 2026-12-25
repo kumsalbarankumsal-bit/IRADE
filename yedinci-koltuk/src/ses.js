@@ -17,11 +17,14 @@ export const ses = {
   zil() { if (acik()) ton(1975, {v: .06, d: .9, y: .5}); },
   kalem() { if (acik()) hisir({v: .035, a: .03, d: .2, f: 4200, q: .9, kay: 1.3}); },
   yanlis() { if (acik()) { ton(196, {v: .09, d: .28, tur: 'triangle', kay: .84}); ton(185, {v: .06, d: .3, tur: 'triangle', kay: .8}); hisir({v: .04, d: .12, f: 500}); } },
+  yaprak(g = .5) { if (acik()) { hisir({v: .02 + .05 * g, d: .018, f: 1900 + Math.random() * 1300, q: 1.6}); hisir({t: A.currentTime + .008, v: .012 + .03 * g, d: .03, f: 700, q: 1}); } },
   disli() { if (acik()) { hisir({v: .12, d: .05, f: 1500, q: 5}); ton(620, {v: .05, d: .12, tur: 'triangle', y: .3}); } },
   gurle(s = 1.6) { if (acik()) { ton(48, {v: .35, a: s * .6, d: s * .7, kay: 1.3}); hisir({v: .16, a: s * .6, d: s * .6, f: 140, q: .4, tur: 'lowpass'}); } },
   ucus(s = 1.8) { if (acik()) hisir({v: .09, a: s * .5, d: s * .55, f: 500, q: .7, kay: 3.2, y: .5}); },
   mors(m) { if (!acik()) return; let t = A.currentTime; for (const c of m) { if (c === ' ') { t += .14; continue; } const d = c === '-' ? .13 : .045; ton(640, {t, v: .035, d, tur: 'sine'}); t += d + .06; } },
   dogru(i = 0) { if (!acik()) return; const g = GAM[M.anahtar], n = [0, 2, 4, 7, 9][i % 5]; [0, 4].forEach((k, j) => ton(hz(g + 12 + n + (j ? 7 : 0)), {t: A.currentTime + j * .06, v: .075, d: .6, tur: 'triangle', y: .6})); },
+  duduk() { if (!acik()) return; const t = A.currentTime; for (const [o, d] of [[0, .16], [.24, .5]]) { ton(2650, {t: t + o, v: .05, d, tur: 'square', lp: 5200, y: .3}); ton(2790, {t: t + o, v: .04, d, tur: 'square', lp: 5200}); hisir({t: t + o, v: .03, a: .02, d, f: 3000, q: 2}); } },
+  tribun(v = .12, s = 2.6) { if (acik()) { hisir({v, a: s * .3, d: s, f: 760, q: .5, y: .6, kay: 1.2}); hisir({v: v * .6, a: s * .2, d: s * .9, f: 1500, q: .8, y: .5}); } },
   zafer() { if (!acik()) return; const g = GAM[M.anahtar]; [0, 4, 7, 12, 16, 19, 24].forEach((k, j) => ton(hz(g + 12 + k), {t: A.currentTime + j * .075, v: .07, d: 1.4, tur: 'triangle', y: .8})); },
 };
 /* ---- müzik: 4 akorluk döngü, 6 katman ---- */

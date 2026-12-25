@@ -132,7 +132,8 @@ export const SPEED = [
     else if (op === "-") { P = a * d - c * b; Q = b * d; trap = T(fr(a - c, Math.abs(b - d) || 1), "Paylar ve paydalar çıkarıldı"); }
     else if (op === "\\times") { P = a * c; Q = b * d; trap = T(fr(a * d, b * c), "Çapraz çarpıldı"); }
     else { P = a * d; Q = b * c; trap = T(fr(a * c, b * d), "Ters çevirmeden çarpıldı"); }
-    return { q: `$\\frac{${a}}{${b}} ${op} \\frac{${c}}{${d}}$`, qe: `$\\frac{${a}}{${b}} ${op} \\frac{${c}}{${d}}$`, a: fr(P, Q), n: P / Q, traps: [trap] };
+    const yan = [T(fr(-P, Q), "İşaret ters"), T(fr(Q, P || 1), "Pay ile payda yer değiştirdi"), T(fr(P + 1, Q), "Payda bir birim kaydı"), T(fr(P - 1, Q), "Payda bir birim kaydı"), T(fr(P, Q + b), "Ortak payda yanlış")].filter((t) => (op === "-" || t.why !== "İşaret ters") && P);
+    return { q: `$\\frac{${a}}{${b}} ${op} \\frac{${c}}{${d}}$`, qe: `$\\frac{${a}}{${b}} ${op} \\frac{${c}}{${d}}$`, a: fr(P, Q), n: P / Q, traps: [trap, ...yan] };
   } },
   { id: "conv", tr: "Kesir ↔ ondalık ↔ yüzde", en: "Fraction ↔ decimal ↔ percent", sec: [6, 8, 10], gen: (r, lv) => {
     const pairs = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 8], [3, 8], [5, 8], [7, 8], [1, 10], [3, 10], [7, 10], [9, 10], [1, 20], [3, 20], [1, 25], [7, 25], [1, 50]];

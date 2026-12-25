@@ -6,11 +6,15 @@ import {motorKur, ekran, git, motor} from './ui/yonetmen.js';
 import {depoAc, depo, hemenKaydet} from './depo.js';
 import {VakaEkran} from './ui/vaka.jsx';
 import {KureEkran} from './ui/kure-ekran.jsx';
+import {SeansEkran} from './ui/seans.jsx';
+import {TelgrafEkran} from './ui/telgraf.jsx';
+import {VarEkran} from './ui/var.jsx';
+import {DisliEkran} from './ui/disli.jsx';
 
-const EKRAN = {vaka: VakaEkran, kure: KureEkran};
+const EKRAN = {vaka: VakaEkran, kure: KureEkran, seans: SeansEkran, telgraf: TelgrafEkran, var: VarEkran, disli: DisliEkran};
 function Uyg() { const r = ekran.kullan(x => x.rota), b = ekran.kullan(x => x.bildirim), X = EKRAN[r.ad]; return <><AnimatePresence mode="popLayout">{X && <X key={r.ad + (r.kod || '')} {...r} />}</AnimatePresence><AnimatePresence>{b && <motion.div key={b.z} className="bildir" role="status" initial={{y: -70, rotate: -3}} animate={{y: 0, rotate: 0}} exit={{y: -70}} transition={{type: 'spring', stiffness: 220, damping: 20}}>{b.t}</motion.div>}</AnimatePresence></>; }
 async function basla() {
-  const q = new URLSearchParams(location.search); dokumaKur(); await depoAc(); const m = motorKur(document.querySelector('#dunya'));
+  const q = new URLSearchParams(location.search); dokumaKur(); await depoAc(); await Promise.race([Promise.all(['600 90px "Bodoni Moda Variable"', '700 90px "Instrument Sans Variable"', '500 40px Caveat', '400 40px "Courier Prime"'].map(f => document.fonts.load(f, 'ĞŞİığüöç19'))), new Promise(ok => setTimeout(ok, 1800))]); const m = motorKur(document.querySelector('#dunya'));
   if (q.has('deneme')) { m.sabit = true; m.olcek = +(q.get('o') || .4); m.boy(); window.m = m; window.git = git; window.depo = depo; window.ekran = ekran; window.kare = (dt = .016) => m.kareCiz(dt); }
   createRoot(document.querySelector('#kok')).render(<Uyg />); m.basla(); git(depo.al().kur ? 'kure' : (q.has('deneme') ? 'kure' : 'acilis')); window.hazir = true;
 }
