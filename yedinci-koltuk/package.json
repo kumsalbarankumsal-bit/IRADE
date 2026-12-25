@@ -1,0 +1,28 @@
+{
+  "name": "yedinci-koltuk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Yedinci Koltuk: IB Matematik AA SL için bir diplomasi dünyası (macOS uygulaması)",
+  "scripts": {
+    "derle": "node arac/derle.mjs",
+    "test": "node --test test/*.test.mjs",
+    "dmg": "node arac/derle.mjs && node arac/dmg.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^6.0.0",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@fontsource/caveat": "^6.0.0",
+    "all-the-cities": "^3.1.0",
+    "esbuild": "^0.28.2",
+    "gsap": "^3.15.1",
+    "katex": "^0.19.2",
+    "mathlive": "^0.111.4",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}
