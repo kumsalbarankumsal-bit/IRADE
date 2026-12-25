@@ -1,0 +1,10 @@
+import test from 'node:test'; import as from 'node:assert/strict'; import katex from 'katex';
+import {SORULAR, soruUret, nokta, ayir} from '../src/veri/sorular.js'; import {denetle} from '../src/mat/denetim.js'; import {oku, deger, tex} from '../src/mat/ifade.js';
+export const texDene = (t, ad) => { for (const [i, p] of ayir(t).entries()) if (i % 2) as.doesNotThrow(() => katex.renderToString(nokta(p), {throwOnError: true, strict: false, trust: true}), `${ad}: ${p}`); as.equal(ayir(t).length % 2, 1, ad + ' $ eşleşmiyor: ' + t); };
+export function parcaDene(p, ad, seri = 0) {
+  texDene(p.tr, ad); if (p.en) texDene(p.en, ad); p.ipucu.forEach(t => texDene(t, ad)); (p.verilen || []).forEach(t => oku(t)); const once = (p.verilen || []).map(oku); const E = Array.isArray(p.bil) ? p.bil : [p.bil], al = new Set(); const on = [];
+  p.cozum.forEach((s, i) => { texDene(`$${s.t}$`, ad); texDene(s.n, ad); const r = denetle(s.t, p, on); const son = i === p.cozum.length - 1; as.ok(son ? r.durum === 'son' : r.durum === 'ok', `${ad} satır ${i + 1}/${p.cozum.length} “${s.t}” → ${r.durum} ${r.mesaj || ''}`); (r.puan || []).forEach(x => al.add(x)); on.push(r.ast); const r2 = denetle(nokta(s.t), p, on.slice(0, -1)); as.equal(r2.durum, r.durum, ad + ' noktalı yazım'); });
+  as.equal(al.size, p.puan.length, `${ad} puanlar eksik: ${[...al]} / ${p.puan.length}`);
+  for (const t of p.tuzak || []) { const H = p.hedef; as.ok(Math.abs(t.v - H.v) > 1e-9 * Math.abs(H.v || 1), `${ad} tuzak doğru cevapla aynı: ${t.v}`); if (H.s && Math.abs(t.v) < 1e7 && Math.abs(t.v) > 1e-3) { const r = denetle(`${tex(oku(H.s.replace(/_(.+)/, '_{$1}')))}=${String(+t.v.toPrecision(7))}`, p, []); as.notEqual(r.durum, 'son', ad + ' tuzak kabul edildi ' + t.v); } }
+}
+for (const S of SORULAR) test(`${S.id}: 60 farklı sayı takımı`, () => { for (let i = 1; i <= 60; i++) { const q = soruUret(S.id, i * 7919 + 13); as.ok(q.parca.length); if (q.giris) { texDene(q.giris.en, S.id); texDene(q.giris.tr, S.id); } q.parca.forEach((p, j) => parcaDene(p, `${S.id}[${i}] parça ${j + 1}`)); } });

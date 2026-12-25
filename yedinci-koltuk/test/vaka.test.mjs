@@ -1,0 +1,14 @@
+import test from 'node:test'; import as from 'node:assert/strict'; import katex from 'katex';
+import {VAKALAR, yuvaTex} from '../src/veri/vakalar.js'; import {parcaDene, texDene} from './soru.test.mjs'; import {oku, deger} from '../src/mat/ifade.js'; import {BY_ID} from '../src/formup/data/v2/index.js';
+const T = (t, ad) => as.doesNotThrow(() => katex.renderToString(t, {throwOnError: true, strict: false, trust: true}), ad + ': ' + t);
+for (const v of VAKALAR) test(`${v.kod} ${v.yer}`, () => { T(v.eksiTex, v.kod); as.ok(v.adimlar.some(a => a.tur === 'imza') && v.adimlar.at(-1).tur === 'sinav');
+  v.adimlar.forEach((a, i) => { const ad = `${v.kod} adım ${i} ${a.tur}`;
+    if (a.tur === 'film') a.kare.forEach(k => { as.ok(k.s.length < 130, ad + ' uzun: ' + k.s); k.evrak && T(k.evrak, ad); });
+    if (a.tur === 'kesif') { const d = a.denge.map(x => x.ilk); as.equal(!!a.hedef(d, 0), false, ad + ' hedef baştan tutuyor'); let bul = false; const x = a.denge[0]; const dig = a.denge[1] ? (a.denge[1].anahtar ? [0, 1] : Array.from({length: 10}, (_, j) => j)) : [undefined]; for (let q = x.min; q <= x.max + 1e-9; q += x.adim) for (const y of dig) { const D = y === undefined ? [+q.toFixed(4)] : [+q.toFixed(4), y]; a.okuma(D).forEach(o => o.tex && T(o.tex, ad)); a.denge.forEach((z, j) => z.goster && as.equal(typeof z.goster(D[j]), 'string')); if (a.hedef(D, 9)) bul = true; } as.ok(bul, ad + ' hedefe ulaşılamıyor'); }
+    if (a.tur === 'tahmin') { texDene(a.soru, ad); as.equal(a.secenek.filter(s => s.ok).length, 1, ad); }
+    if (a.tur === 'belge') { T(yuvaTex(a.tex, () => '\\square'), ad); const n = (a.tex.match(/\\yuva/g) || []).length; as.ok(a.dogru < n); for (let j = 0; j < n; j++) if (j !== a.dogru) as.ok(a.hata[j], ad + ' yuva mesajı ' + j); }
+    if (a.tur === 'ad') { T(a.tex, ad); a.kosul && T(a.kosul, ad); a.parca.forEach(p => T(p.tex, ad)); a.kart && as.ok(BY_ID[a.kart], ad + ' kart yok'); }
+    if (a.tur === 'cozum') { texDene(a.soru, ad); a.satirlar.forEach(s => { T(s.t, ad); texDene(s.n, ad); }); }
+    if (a.tur === 'imza') { a.soru.giris && texDene(a.soru.giris.tr, ad); a.soru.parca.forEach((p, j) => parcaDene(p, `${ad} parça ${j + 1}`)); } }); });
+test('belgeler: eksi doğru yuvada eşitliği sağlar, yanlışta bozar', () => { const D = {'1.2': ['7+(12?1)*4', 51]}; const v = (s, m) => deger(oku(s), m); as.equal(v('7+(12-1)\\cdot4'), 51); as.equal(v('2^{5}-1'), 31); as.ok(Math.abs(v('10^{-3}') - 1 / 1000) < 1e-15); const n = 2.7; as.ok(Math.abs(v('4n^2+4n+1-4n^2+4n-1', {n}) - 8 * n) < 1e-9); const a = 1.3, b = .6; as.ok(Math.abs(v('a^3-3a^2b+3ab^2-b^3', {a, b}) - (a - b) ** 3) < 1e-9); });
+test('metinler: yasak kalıplar yok', () => { const s = JSON.stringify(VAKALAR); for (const y of ['harika', 'süper', 'garanti', '😀', '!!']) as.ok(!s.toLocaleLowerCase('tr').includes(y), y); });
