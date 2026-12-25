@@ -52,13 +52,13 @@ export const VAKALAR = [
     {tr: '10 yılda toplam kaç bakım yapılır? (Her gemi yılda bir kez.)', bil: {u_1: 9, d: 3, n: 10, u_10: 36, S_10: 225, S_n: 225, u_n: 36}, verilen: ['u_1=9', 'u_{10}=36'], harfler: 'u₁, d, n, S₍10₎', hedef: {s: 'S_10', v: 225, tur: 'tam'}, puan: [yol, son], ipucu: ['Ters çevirdiğin filoyu hatırla: her sıra aynı boydaydı.', '$S_n=\\frac{n}{2}(u_1+u_n)$', '$S_{10}=\\frac{10}{2}(9+\\,\\square\\,)$'], tuzak: [{v: 450, m: 'Bu iki filo birden. Yarısı bizim.', tur: 'formul'}], cozum: [c('S_{10}=\\frac{10}{2}\\left(9+36\\right)', 'Bir sıranın boyu 45, 5 çift.'), c('S_{10}=225', '5 · 45.')]}]}},
   {tur: 'sinav'}]},
 
-{kod: '1.3', yer: 'Budapeşte', tarih: '1946', baslik: 'Kubbeyi geçen para', konu: 'Geometrik dizi', m: '#ffc3b4', v: '#ffd08a', eksi: 'toplamın sonundan', eksiTex: 'r^n-1',
+{kod: '1.3', filmY: .16, yer: 'Budapeşte', tarih: '1946', baslik: 'Kubbeyi geçen para', konu: 'Geometrik dizi', m: '#ffc3b4', v: '#ffd08a', eksi: 'toplamın sonundan', eksiTex: 'r^n-1',
  adimlar: [
   {tur: 'film', kare: [
     {s: 'Budapeşte, Temmuz 1946. Fiyatlar yaklaşık 15 saatte bir ikiye katlanıyor.', f: a => { a.uzaklas(150, .01); a.ayar(0); a.uzaklas(3.2, 7); }},
-    {s: 'Tarihin ölçülmüş en hızlı enflasyonu. Bekleyen para eriyor.', f: a => a.uzaklas(1.4, 4)},
-    {s: 'Meydana bir santimetrelik bir tomar bırakalım. Her 15 saatte boyu iki katına çıksın.', f: a => { a.uzaklas(.46, 3.4); }},
-    {s: 'Arkadaki Parlamento kubbesi 96 metre. Tomar onu ne zaman geçer?', f: a => a.uzaklas(150, 6)}]},
+    {s: 'Tarihin ölçülmüş en hızlı enflasyonu. Bekleyen para eriyor.', f: a => a.uzaklas(1.9, 4)},
+    {s: 'Meydana bir santimetrelik bir tomar bırakalım. Her 15 saatte boyu iki katına çıksın.', f: a => { a.uzaklas(.15, 3.4); }},
+    {s: 'Arkadaki Parlamento kubbesi 96 metre. Tomar onu ne zaman geçer?', f: a => a.uzaklas(230, 6)}]},
   {tur: 'tahmin', serbest: true, f: a => { a.ayar(0); a.uzaklas(150, 1.5); }, soru: 'Önce içinden geleni söyle. Bir santimetrelik tomar 96 metreyi ne zaman geçer?', secenek: [{t: 'Yaklaşık 8 gün', ok: true, n: 'Görelim.'}, {t: 'Yaklaşık 4 ay', n: 'Görelim.'}, {t: 'Yaklaşık 2 yıl', n: 'Görelim.'}]},
   {tur: 'kesif', baslik: 'Saati ilerlet', metin: 'Her 15 saatte tomar iki katı. Kubbeyi geçene kadar ilerlet.', surukle: 0, denge: [{ad: 'Geçen süre', min: 0, max: 225, adim: 1, ilk: 0, goster: v => v < 48 ? `${v} saat` : `${trSayi(v / 24, 1)} gün`}], basla: a => a.uzaklas(.46, 2.6), uygula: (a, d) => a.ayar(d[0]),
     okuma: d => { const k = Math.floor(d[0] / 15), h = .01 * 2 ** (d[0] / 15); return [{ad: 'Kaç kez katlandı?', tex: `${k}`}, {ad: 'Tomar kaç katı oldu?', tex: `2^{${k}}=${N(2 ** k)}`}, {ad: 'Boyu', metin: h < 1 ? `${trSayi(h * 100, 0)} cm` : `${trSayi(h, 1)} m`}]; }, hedef: d => .01 * 2 ** (d[0] / 15) >= 96, hedefMetin: 'Hedef: 96 metre', sonra: 'Sekiz gün, birkaç saat. İlk beş gün neredeyse hiçbir şey olmuyor, sonra her şey son üç adımda oluyor. Üstel büyüme böyle kandırır.'},

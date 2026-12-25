@@ -83,7 +83,7 @@ export function denetle(metin, soru, onceki = []) {
   // doğru satır
   const kim = x => tex(x).replace(/\\left|\\right|\s|\\cdot|\\times/g, ''); if ([...(soru.verilen || []).map(oku), ...onceki].some(x => kim(x) === kim(a))) return {durum: 'bos', ast: a, tex: T, mesaj: 'Bu satır doğru ama zaten yazılıydı. Bir adım ileri git.'};
   if (!sm.size && b.c.every(x => kapali(x) && !bilimsel(x)) && !ekli) return {durum: 'bos', ast: a, tex: T, mesaj: 'Doğru, ama soruyla bağını göremiyorum. Neyi bulduğunu harfiyle yaz.'};
-  const son = sonMu(b, H, E, ekli); const r = {durum: son.ok ? 'son' : 'ok', ast: ekli ? a : a, b, tex: T, yaklasik: d === 1, mesaj: son.m || (d === 1 && b.o.includes('=') ? 'Yuvarladığın yerde ≈ kullan; sınavcı bunu sever.' : '')};
+  const son = sonMu(b, H, E, ekli); if (son.ok && H.goster && !onceki.length) return {durum: 'bos', ast: a, tex: T, mesaj: 'Sonuç soruda zaten yazıyor. “Göster” diyorsa puan yolda: buraya nasıl vardın?'}; const r = {durum: son.ok ? 'son' : 'ok', ast: ekli ? a : a, b, tex: T, yaklasik: d === 1, mesaj: son.m || (d === 1 && b.o.includes('=') ? 'Yuvarladığın yerde ≈ kullan; sınavcı bunu sever.' : '')};
   r.puan = puanla(b, soru, E, son.ok); return r;
 }
 function sonMu(b, H, E, ekli) {

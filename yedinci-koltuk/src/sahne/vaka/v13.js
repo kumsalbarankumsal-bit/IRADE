@@ -47,7 +47,7 @@ export default function (motor) {
   const fener = [V(-3.4, 3.9, -2.2), V(5.2, 3.9, -4.5), V(-9, 3.9, -6)];
   const UZ = {l: -.337};
   function ayar(saat) {
-    D.saat = saat; const h = .01 * Math.pow(2, saat / 15), H = Math.max(.46, h / .72, Math.pow(10, UZ.l)); O.ayar(H); const b = h / H, w = Math.max(.156 / H, .030), d = Math.max(.07 / H, .022);
+    D.saat = saat; const h = .01 * Math.pow(2, saat / 15), H = Math.max(h / .72, Math.pow(10, UZ.l)); O.ayar(H); const b = h / H, w = Math.max(.156 / H, .030), d = Math.max(.07 / H, .022);
     deste.scale.set(w, b, d); dM.uniforms.uYon.value.set(0, H / .01, 0); uc.position.set(0, b, 0); huz.scale.set(w * 7, b, 1); huz.material.uniforms.uGuc.value = Math.min(1, Math.max(0, Math.log10(H) - .5) * .5);
     const k = Math.min(1, Math.max(0, (Math.log10(H) - 3.6) / 1.6)), u = s.gok.material.uniforms; u.c1.value.copy(g1).lerp(uz1, k); u.c2.value.copy(g2).lerp(uz2, k); u.bulut.value = 1 - k; u.yildiz.value = k; u.isin.value = .55 * (1 - k * .7); for (const x of s.malz) x.uniforms.uSis.value.copy(si).lerp(uz1, k);
     s.ay.material.uniforms.uSis.value.set('#120613'); fener.forEach((f, i) => s.lamba[i].set(f.x / H, f.y / H, f.z / H, Math.min(3, 5.2 / H / H))); s.lamba[3].set(0, Math.min(b, .9) * .55, .25, .16 + .10 * Math.min(1, b)); s.api.h = h; s.api.H = H; return {h, kat: Math.pow(2, saat / 15)};

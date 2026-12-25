@@ -122,7 +122,7 @@ const TUR = {kesif: Kesif, tahmin: Tahmin, belge: Belge, tvm: Tvm, itiraz: Itira
 export function VakaEkran({kod, bastan}) {
   const v = VAKA[kod], n = v.adimlar.length, ilk = bastan || depo.al().vaka[kod]?.bitti ? 0 : Math.min(n - 1, depo.al().vaka[kod]?.adim || 0), [i, setI] = useState(ilk), [sonuc, setSonuc] = useState(null), [hazir, setHazir] = useState(false), a = v.adimlar[i], t0 = useRef(performance.now());
   useEffect(() => { let c = false; muzik.basla(VAKALAR.indexOf(v), 0); const r = ekran.al().rota; sahneye(kod, {nokta: r.nokta, murekkep: v.m, sure: r.nokta ? 1.8 : 1.4}).then(() => {}); setHazir(true); return () => { c = true; muzik.dur(); say({sn: Math.min(3600, Math.round((performance.now() - t0.current) / 1000))}); hemenKaydet(); }; }, [kod]);
-  useEffect(() => { if (!hazir) return; kaydir(a.tur !== 'film' && !sonuc || !!sonuc, 1.2, sonuc ? 690 : a.tur === 'sinav' ? Math.min(790, innerWidth) : 530); depo.yaz(d => ({vaka: {...d.vaka, [kod]: {...d.vaka[kod], adim: d.vaka[kod]?.bitti ? 0 : i}}})); }, [i, hazir, sonuc]);
+  useEffect(() => { if (!hazir) return; kaydir(a.tur !== 'film' && !sonuc || !!sonuc, 1.2, sonuc ? 690 : a.tur === 'sinav' ? Math.min(790, innerWidth) : 530, a.tur === 'film' && !sonuc ? v.filmY ?? .055 : 0); depo.yaz(d => ({vaka: {...d.vaka, [kod]: {...d.vaka[kod], adim: d.vaka[kod]?.bitti ? 0 : i}}})); }, [i, hazir, sonuc]);
   const ileri = useCallback(() => setI(x => Math.min(n - 1, x + 1)), [n]);
   useEffect(() => { const g = e => { if (e.key === 'Escape') git({ad: 'kure', gelen: kod}); }; addEventListener('keydown', g); return () => removeEventListener('keydown', g); }, []);
   if (!hazir) return null; const bant = <Bant v={v} i={i} n={n} />, X = TUR[a.tur];
