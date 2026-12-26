@@ -239,3 +239,5 @@ math-field{display:block;width:100%;font-size:21px;background:transparent;border
 p.bso{background:rgba(14,4,18,.66);padding:5px 16px 8px;width:max-content;max-width:88vw;margin-inline:auto}
 .bnt .srx .katex-display,.bnt .srx .katex-display>.katex{text-align:left;margin:0}.bnt .srx .katex-display>.katex>.katex-html{display:block;width:max-content}
 @media (max-height:820px){.bnt,.biletler{transition:translate .45s cubic-bezier(.3,.7,.2,1)}.hiz:has(.hacik) .bnt,.hiz:has(.hacik) .biletler{translate:0 -6vh}}
+.sehirE>span{transition:opacity .25s,font-size .25s,transform .45s var(--ak)}.sehirE[data-y=sagust]>span{transform:translate(0,-14px)}
+.sehirE.skl>span{opacity:0!important}

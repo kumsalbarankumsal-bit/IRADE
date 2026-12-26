@@ -55,7 +55,7 @@ export const VAKALAR = [
 {kod: '1.3', filmY: .16, yer: 'Budapeşte', tarih: '1946', baslik: 'Kubbeyi geçen para', konu: 'Geometrik dizi', m: '#ffc3b4', v: '#ffd08a', eksi: 'toplamın sonundan', eksiTex: 'r^n-1',
  adimlar: [
   {tur: 'film', kare: [
-    {s: 'Budapeşte, Temmuz 1946. Fiyatlar yaklaşık 15 saatte bir ikiye katlanıyor.', f: a => { a.uzaklas(150, .01); a.ayar(0); a.uzaklas(3.2, 7); }},
+    {s: 'Budapeşte, Temmuz 1946. Fiyatlar yaklaşık 15 saatte bir ikiye katlanıyor.', f: a => { a.uzakKes(230); a.ayar(0); a.uzaklas(2.6, 7.5); }},
     {s: 'Tarihin ölçülmüş en hızlı enflasyonu. Bekleyen para eriyor.', f: a => a.uzaklas(1.9, 4)},
     {s: 'Meydana bir santimetrelik bir tomar bırakalım. Her 15 saatte boyu iki katına çıksın.', f: a => { a.uzaklas(.15, 3.4); }},
     {s: 'Arkadaki Parlamento kubbesi 96 metre. Tomar onu ne zaman geçer?', f: a => a.uzaklas(230, 6)}]},

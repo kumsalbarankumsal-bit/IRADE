@@ -10,6 +10,7 @@ import {KONU_KART} from '../veri/kartlar.js';
 import {radar, kalanGun, iaGun} from '../radar.js';
 import {halkalar} from './soygun.jsx';
 import {ses, muzik} from '../ses.js';
+import {etiketDuzeni} from './etiket.js';
 
 export const siradaki = d => VAKALAR.find(v => !d.vaka[v.kod]?.bitti);
 /** Şehir ışıkları: gerçek ilerleme */
@@ -32,6 +33,7 @@ export function KureEkran({gelen, sonraki, yeni, final}) {
     return () => { kap = true; c.style.cursor = ''; c.removeEventListener('pointerdown', b); c.removeEventListener('pointermove', m); c.removeEventListener('pointerup', u); c.removeEventListener('wheel', w); };
   }, []);
   useEffect(() => { motor.al('kure').durum(durumlar(d)); }, [d.vaka, d.kanit, d.hata, d.kart]);
+  useEffect(() => { const z = setInterval(etiketDuzeni, 240); return () => clearInterval(z); }, []);
   const vakaAc = useCallback((kod, e) => { const A = motor.al('kure'), i = SEHIR[kod].i; ses.ucus(1.4); A.kilitle(true); A.sehreDon(i, .9); A.yakin(1.75, 1.15, 'power2.in'); setTimeout(() => git({ad: VAKA[kod] ? 'vaka' : 'dosya', kod, nokta: A.ekran(i)}), 820); }, []);
   const basla = useCallback(() => { ses.damga(); depo.yaz(q => ({ayar: {...q.ayar, sure: k}})); git({ad: 'seans', dk: SURE[k][1]}); }, [k]); useTus(basla, [' ']);
   const goster = new Set(); VAKALAR.forEach(v => goster.add(SEHIR[v.kod].i)); if (ust >= 0) goster.add(ust); const S = sec != null ? SEHIRLER[sec] : null;
@@ -49,7 +51,7 @@ export function KureEkran({gelen, sonraki, yeni, final}) {
 }
 
 const YON = {'1.6': 'solust', '1.9': 'sol', '1.8': 'sagalt', '1.2': 'ust', '1.1': 'solalt', '4.2': 'sagalt', '2.6': 'solust'};
-function SehirEtiketi({i, yn, onemli}) { const r = useRef(); useEffect(() => { const A = motor.al('kure'), v = {isVector3: true}; const n = A.yp[i].clone(); const izle = () => n.copy(A.yp[i]).applyMatrix4(A.kure.matrixWorld); motor.dinle.add(izle); const c = motor.etiketle(r.current, n, {sahne: A, arka: q => A.onde(q)}); return () => { c(); motor.dinle.delete(izle); }; }, [i]); return <span ref={r} data-y={YON[SEHIRLER[i].kod]} className={'sehirE ' + (yn ? 'yn' : '')} style={{visibility: 'hidden'}}><span style={{opacity: onemli ? 1 : .86, fontSize: onemli ? 15.5 : 13}}>{SEHIRLER[i].ad.replace(/, .*/, '')}</span></span>; }
+function SehirEtiketi({i, yn, onemli}) { const r = useRef(); useEffect(() => { const A = motor.al('kure'), v = {isVector3: true}; const n = A.yp[i].clone(); const izle = () => n.copy(A.yp[i]).applyMatrix4(A.kure.matrixWorld); motor.dinle.add(izle); const c = motor.etiketle(r.current, n, {sahne: A, arka: q => A.onde(q)}); return () => { c(); motor.dinle.delete(izle); }; }, [i]); return <span ref={r} data-once={YON[SEHIRLER[i].kod]} data-o={onemli ? 1 : 0} className={'sehirE ' + (yn ? 'yn' : '')} style={{visibility: 'hidden'}}><span style={{opacity: onemli ? 1 : .86, fontSize: onemli ? 15.5 : 13}}>{SEHIRLER[i].ad.replace(/, .*/, '')}</span></span>; }
 /** Tek düğme: üstüne süre seçilen dönen mühür */
 export function Muhur({k, setK, basla}) { const r = useRef(); useEffect(() => { const t = gsap.to(r.current, {rotation: 360, duration: 80, repeat: -1, ease: 'none', transformOrigin: '50% 50%'}); return () => t.kill(); }, []);
   return <div className="muhur"><svg viewBox="0 0 224 224" aria-hidden="true"><g ref={r}><path d={giyos({R: 108, a: .115, b: 18, k: 1, cx: 112, cy: 112, kat: 9})} fill="none" stroke="#ffd9a8" strokeOpacity=".55" strokeWidth=".9" /></g></svg><button className="orta" onClick={basla}>Başla<small>{SURE[k][2]}</small></button>

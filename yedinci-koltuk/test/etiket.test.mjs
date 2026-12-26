@@ -1,0 +1,7 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import {yerlestir, kutu, sigmayan} from '../src/ui/etiket.js';
+const bin = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 0 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 0;
+// Avrupa öbeği: haritadaki gerçek uzaklıklar, üç ayrı yakınlıkta
+const S = [['Cenevre', 6.1, 46.2], ['Kiel', 10.1, 54.3], ['Budapeşte', 19, 47.5], ['Lahey', 4.3, 52.1], ['Çernobil', 30.1, 51.3], ['Frankfurt', 8.7, 50.1], ['Brüksel', 4.4, 50.8]];
+for (const o of [5.2, 7, 11]) test('şehir adları binmez, ölçek ' + o, () => { const L = S.map(([ad, x, y]) => ({x: 300 + x * o, y: 900 - y * o * 1.4, w: ad.length * 7.4 + 14, h: 22})), y = yerlestir(L), K = L.map((e, i) => kutu(e, y[i])); for (let i = 0; i < K.length; i++) for (let j = 0; j < i; j++) assert.ok(!bin(K[i], K[j]), S[i][0] + ' ile ' + S[j][0]); });
+test('kenarda sıkışınca önemsizler gizlenir, görünenler binmez', () => { const L = S.map(([ad, x, y]) => ({x: 300 + x * 1.1, y: 900 - y * 1.5, w: ad.length * 7.4 + 14, h: 22})), y = yerlestir(L), g = sigmayan(L, y), K = L.map((e, i) => kutu(e, y[i])).filter((k, i) => !g[i]); assert.ok(!g[0] && K.length >= 3); for (let i = 0; i < K.length; i++) for (let j = 0; j < i; j++) assert.ok(!bin(K[i], K[j])); });
+test('yeri iyi olan kıpırdamaz', () => { const L = [{x: 100, y: 100, w: 60, h: 20, simdi: 'solalt'}, {x: 400, y: 100, w: 60, h: 20, once: 'ust'}]; assert.deepEqual(yerlestir(L), ['solalt', 'ust']); });
