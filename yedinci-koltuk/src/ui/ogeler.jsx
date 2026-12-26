@@ -12,7 +12,7 @@ import {sars} from './yonetmen.js';
 
 /** "~" ile başlayan düz yazı, gerisi TeX */
 export const Yazi = ({t, d}) => !t ? null : t[0] === '~' ? <span style={{whiteSpace: 'normal'}}><Metin t={t.slice(1)} /></span> : <Tex t={t} d={d} />;
-export const Formul = ({c, r = c.r, l = c.l}) => { const duz = [l, r].some(x => x?.[0] === '~'); return duz ? <span className="fduz"><Yazi t={l} /> {c.o && <Tex t={c.o === ':' ? '\\colon' : c.o} />} <Yazi t={r} /></span> : <Tex t={`${l || ''}${c.o === ':' ? '\\colon\\ ' : c.o || ''}${r || ''}`} d />; };
+export const Formul = ({c, r = c.r, l = c.l}) => { const duz = [l, r].some(x => x?.[0] === '~'); return duz ? <span className="fduz"><Yazi t={l} /> {c.o && <Tex t={c.o === ':' ? '\\colon' : c.o} />} <Yazi t={r} /></span> : <Tex t={`${l || ''}${c.o === ':' ? '\\colon\\ ' : (c.o || '') + ' '}${r || ''}`} d />; };
 export const kitapYeri = c => kitapta(c) ? (c.bk && c.bk !== '0.0' ? `Kitapçıkta, bölüm ${c.bk}` : 'Kitapçığın ilk sayfasında') : c.track === 'temel' ? 'Temel bilgi, kitapçıkta yok' : 'Kitapçıkta yok, akılda duracak';
 
 /* ---------- masaya dağıtılan kart ---------- */
@@ -35,11 +35,11 @@ export function Cevap({gen, bitti, ipucu, sinav, dugme = 'Dene'}) {
     <AnimatePresence mode="wait">{hal && hal !== 'd' && <motion.p key={hal} className="el" style={{color: 'var(--kalem)', marginTop: 8}} initial={{opacity: 0, y: 6}} animate={{opacity: 1, y: 0}}>{hal === 'sayi' ? 'Bir sayı yaz. Kesir de olur: 3/4.' : hal === 'y' ? <>Henüz değil. {ipucu ? <Metin t={ipucu} /> : 'Bir kez daha bak.'}</> : <>Cevap <Tex t={gen.tex} />. Yarın başka sayılarla yine gelecek.</>}</motion.p>}</AnimatePresence></div>;
 }
 /* ---------- kart ---------- */
-function Ogret({c, bant, sor}) { const k = useSigdir(c.id); return <Evrak>{bant}<h2 className="bs" style={{marginBottom: 3, fontSize: c.n.length > 30 ? 27 : 33}}><Metin t={c.n} /></h2><div className="bs" style={{'--i': 1, fontFamily: 'var(--bas)', fontStyle: 'italic', fontSize: 18, color: 'var(--mur2)'}}><Metin t={c.ne} en /></div>
+export function Ogret({c, bant, sor, dugme = 'Şimdi sor', yan}) { const k = useSigdir(c.id); return <Evrak>{bant}<h2 className="bs" style={{marginBottom: 3, fontSize: c.n.length > 30 ? 27 : 33}}><Metin t={c.n} /></h2><div className="bs" style={{'--i': 1, fontFamily: 'var(--bas)', fontStyle: 'italic', fontSize: 18, color: 'var(--mur2)'}}><Metin t={c.ne} en /></div>
   <div className="ak"><div className="adk bs" style={{'--i': 2, fontSize: 24, margin: '16px 0 14px'}} ref={k}><Formul c={c} /></div>
     <dl className="ogr"><div className="bs" style={{'--i': 3}}><dt>Ne zaman</dt><dd><Metin t={c.use} /></dd></div><div className="bs" style={{'--i': 4}}><dt>Neden</dt><dd><Metin t={c.w} /></dd></div><div className="bs" style={{'--i': 5}}><dt>Örnek</dt><dd><Metin t={c.e} /></dd></div>{c.k && <div className="bs" style={{'--i': 6}}><dt>Harfler</dt><dd><Metin t={c.k} /></dd></div>}</dl>
     {c.h && <p className="el bs" style={{'--i': 7, color: 'var(--bordo)', marginTop: 12}}><Metin t={c.h} /></p>}</div>
-  <div className="dip"><Ana onClick={sor}>Şimdi sor</Ana><span className="kck soluk">{kitapYeri(c)}</span></div></Evrak>; }
+  <div className="dip"><Ana onClick={sor}>{dugme}</Ana>{yan || <span className="kck soluk">{kitapYeri(c)}</span>}</div></Evrak>; }
 /** bitti({id, g, ok, sn, tip}) */
 export function KartSor({id, bant, bitti, tepki, tip: zorla}) {
   const c = BY_ID[id], once = useRef(depo.al().kart[id]).current, [ogr, setOgr] = useState(!once), t0 = useRef(performance.now()), yan = useRef(0), [ip, setIp] = useState(false), [sec, setSec] = useState([]), [son, setSon] = useState(null);

@@ -2,6 +2,7 @@
 import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {motion, AnimatePresence, gsap, Evrak, Dg, Ana, Surgu, Anahtar, Damga, Alty, Akan, useTus, sicrat, giyos, useSigdir} from './parca.jsx';
 import {Tex, Metin, Morf, texHtml} from './tex.jsx';
+import {Karalama} from './karalama.jsx';
 import {Satir} from './satir.jsx';
 import {VAKA, VAKALAR, yuvaTex} from '../veri/vakalar.js';
 import {SEHIR} from '../veri/sehirler.js';
@@ -24,6 +25,7 @@ export function Film({kare, bitti, gecilir = true, otomatik = true}) {
   return <motion.div className="pe" style={{position: 'fixed', inset: 0, zIndex: 3, cursor: 'pointer'}} onClick={ileri} initial={{opacity: 1}} exit={{opacity: 0, transition: {duration: .3}}}>
     <motion.div className="bant3 u" initial={{y: '-100%'}} animate={{y: 0}} exit={{y: '-100%'}} transition={{duration: .8, ease: [.3, .7, .2, 1]}} /><motion.div className="bant3 a" initial={{y: '100%'}} animate={{y: 0}} exit={{y: '100%'}} transition={{duration: .8, ease: [.3, .7, .2, 1]}} />
     <AnimatePresence>{k.evrak && <motion.div className="pusula" key="p" initial={{y: -260, x: '-50%', rotate: -14, opacity: 0}} animate={{y: 0, x: '-50%', rotate: -2.2, opacity: 1}} exit={{y: -120, x: '-50%', rotate: 9, opacity: 0}} transition={{type: 'spring', stiffness: 150, damping: 15}}><Morf t={k.evrak} /></motion.div>}</AnimatePresence>
+    <AnimatePresence mode="wait">{k.ust && <motion.div className="fust" key={'u' + i} exit={{opacity: 0, transition: {duration: .25}}}>{k.ust}</motion.div>}</AnimatePresence>
     <div className="alty" key={i} aria-live="polite"><Alty s={k.s} /></div>
     <div className="devam"><span>{i + 1} / {kare.length}</span><span className="cz"><i ref={cz} style={{transform: 'scaleX(0)'}} /></span><span>Devam için tıkla</span></div>
     {gecilir && <button className="atla" onClick={e => { e.stopPropagation(); bitti(); }}>Filmi geç</button>}</motion.div>;
@@ -98,10 +100,10 @@ function Imza({a, bitti, bant, v}) { const [r, setR] = useState(null); useEffect
 }
 /* ---------- sınav sorusu ---------- */
 export function SinavKagidi({id, tohum, bitti, bant, dugme = 'Devam', kimlik, genis = true}) {
-  const q = useMemo(() => soruUret(id, tohum), [id, tohum]), [l, setL] = useState(0), [r, setR] = useState(null); const top = q.puanTop;
+  const q = useMemo(() => soruUret(id, tohum), [id, tohum]), [l, setL] = useState(0), [r, setR] = useState(null), [kr, setKr] = useState(!!depo.al().kur?.kalem); const top = q.puanTop;
   useTus(() => setL(x => x === 1 ? 0 : 1), ['t', 'T']);
   return <Evrak genis={genis} sinif="kgt">{bant || <div className="bant"><span><b>{SEHIR[q.konu]?.konu}</b></span><span>Paper {q.hm ? 2 : 1}</span></div>}
-    <div style={{display: 'flex', gap: 14, alignItems: 'baseline', marginBottom: 6}}><b>[Maximum mark: {top}]</b><span style={{flex: 1}} /><button className="bag" onClick={() => { ses.tik(1.6); setL(l === 1 ? 0 : 1); }}>{l === 1 ? 'Lambayı kapat' : 'Türkçe lambası'} <kbd>T</kbd></button><button className="bag" onClick={() => setL(l === 2 ? 0 : 2)}>{l === 2 ? 'İngilizcesi' : 'Hepsi Türkçe'}</button></div>
+    <div style={{display: 'flex', gap: 14, alignItems: 'baseline', marginBottom: 6}}><b>[Maximum mark: {top}]</b><span style={{flex: 1}} /><button className="bag" onClick={() => { ses.tik(1.6); setL(l === 1 ? 0 : 1); }}>{l === 1 ? 'Lambayı kapat' : 'Türkçe lambası'} <kbd>T</kbd></button><button className="bag" onClick={() => setL(l === 2 ? 0 : 2)}>{l === 2 ? 'İngilizcesi' : 'Hepsi Türkçe'}</button>{innerWidth > 1120 && <button className="bag" aria-pressed={kr} onClick={() => { ses.kagit(); setKr(!kr); }}>Karalama</button>}</div><Karalama acik={kr} kapat={() => setKr(false)} />
     <div className="ak"><Satir soru={q} sinav konu={q.konu} kimlik={{soruId: id, tohum, ...kimlik}} lamba={l} bitti={setR} />
       {r && <Karne r={r} q={q} />}</div>{r && <div className="dip"><Ana onClick={() => bitti(r, q)}>{dugme}</Ana></div>}</Evrak>;
 }

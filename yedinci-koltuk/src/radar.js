@@ -16,4 +16,6 @@ export const notu = v => (SINIR.find(x => v >= x[1]) || [1])[0];
 /** Tek puanın en ucuz olduğu yer: ağırlık × açık × ölçülmemişlik */
 export const firsat = R => [...R.konu].map(k => ({...k, deger: k.ag * (1 - k.p) * 160})).sort((a, b) => b.deger - a.deger);
 export const kalanGun = (t = Date.now()) => Math.max(0, Math.ceil((Date.UTC(2027, 10, 8) - t) / 864e5));
+/** IA teslimine kalan gün; tarih girilmediyse 0 */
+export const iaGun = (d, t = Date.now()) => d.kur?.iaT ? Math.max(0, Math.ceil((new Date(d.kur.iaT + 'T18:00') - t) / 864e5)) : 0;
 export const PASAPORT = n => n >= 7 ? ['siyah', '#14161d', 'Büyükelçi'] : n >= 6 ? ['yeşil', '#123c2f', 'Müsteşar'] : n >= 5 ? ['yeşil', '#1d5240', 'Başkâtip'] : n >= 4 ? ['gri', '#4a4f58', 'Kâtip'] : n >= 3 ? ['gri', '#5a5c60', 'Ataşe'] : ['bordo', '#5a0f27', 'Stajyer'];

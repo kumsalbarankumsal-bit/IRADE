@@ -135,7 +135,7 @@ export function kureKur(motor) {
     birak() { const y = tut ? tut.yol : 0; tut = null; return y; },
     teker(dy) { if (kilit) return; gsap.killTweensOf(zoom); zoom.v = Math.max(2.1, Math.min(6.4, zoom.v * Math.exp(dy * .0012))); bos = 0; },
     guncel(dt) {
-      if (!tut) { bak.lo += hiz.lo * dt; bak.la = Math.max(-75, Math.min(75, bak.la + hiz.la * dt)); const f = Math.exp(-dt * 2.6); hiz.lo *= f; hiz.la *= f; bos += dt; if (api.donus && !kilit && bos > 5 && !gsap.isTweening(bak)) bak.lo += dt * Math.min(1, (bos - 5) / 4) * 1.5; }
+      if (!tut) { bak.lo += hiz.lo * dt; { const us = api.kutup ? 90 : 75; bak.la = Math.max(-us, Math.min(us, bak.la + hiz.la * dt)); } const f = Math.exp(-dt * 2.6); hiz.lo *= f; hiz.la *= f; bos += dt; if (api.donus && !kilit && bos > 5 && !gsap.isTweening(bak)) bak.lo += dt * Math.min(1, (bos - 5) / 4) * 1.5; }
       rig.p.set(0, 0, zoom.v); kure.rotation.set(bak.la * D, (-90 - bak.lo) * D, 0, 'XYZ'); kure.updateMatrixWorld();
       const [lo, la] = api.gunesSabit || gunesYeri(); yuz.uniforms.uGunes.value.copy(yer(lo, la)); atm.material.uniforms.uG.value.copy(yer(lo, la)).applyQuaternion(kure.quaternion);
       yildiz.rotation.y = (-bak.lo * D) * .25; yildiz.rotation.x = bak.la * D * .15; halka.rotation.y += dt * .012; }};

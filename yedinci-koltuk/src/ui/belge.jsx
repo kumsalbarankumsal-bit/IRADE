@@ -1,0 +1,49 @@
+// Kimlik parçaları: gravür vesikalık, imza, kişisel guilloché, amblem. Hepsi bu cihazda üretilir, hiçbir yere gönderilmez.
+import {useEffect, useId, useMemo, useRef, useState} from 'react';
+import {giyos, gsap} from './parca.jsx';
+import {ses} from '../ses.js';
+import bustResim from '../../varlik/bust.png';
+
+const bellek = new Map();
+/** SVG'yi arka plan resmine çevirir: sayfa çevrilirken yeniden çizilmez */
+export function svgUrl(ic, w, h) { const k = w + 'x' + h + ic.length + ic.slice(0, 160) + ic.slice(-90); if (!bellek.has(k)) bellek.set(k, `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${ic}</svg>`)}")`); return bellek.get(k); }
+export const DESEN0 = {a: .45, b: .35, c: .5};
+/** Üç kaydırıcıdan kişisel desen */
+export const desenYol = (d = DESEN0, o = {}) => { const k = 1 + Math.round(d.c * 4); let b = Math.round(5 + d.b * 20); while (k > 1 && b % k === 0) b++; return giyos({R: 100, a: .10 + .46 * d.a, b, k, cx: 100, cy: 100, kat: 9, n: 200 + k * 130, ...o}); };
+
+/* ---------- amblem: yukarıdan yuvarlak masa, yedi koltuk, biri altın ---------- */
+const KOLTUK_YOL = 'M-13 -7C-13 -12 -9 -14 0 -14S13 -12 13 -7L11 8C11 11 8 12 0 12S-11 11 -11 8Z', SIRT_YOL = 'M-15 -10C-12 -19 12 -19 15 -10L12.4 -8.6C10 -14.6 -10 -14.6 -12.4 -8.6Z';
+export const amblemIc = (r = '#e7cf9a', dolu = '#e7cf9a', zemin = 'none') => `<g fill='none' stroke='${r}' stroke-width='1.5'><circle cx='100' cy='100' r='43' fill='${zemin}'/><circle cx='100' cy='100' r='39.5' stroke-width='.7'/><path d='${giyos({R: 36, a: .34, b: 9, k: 2, cx: 100, cy: 100, kat: 7, n: 240})}' stroke-width='.55'/>${Array.from({length: 7}, (_, i) => { const a = i * 360 / 7 + 180, y = i === 0; return `<g transform='rotate(${a.toFixed(2)} 100 100) translate(100 32)'><path d='${KOLTUK_YOL}' ${y ? `fill='${dolu}'` : ''}/><path d='${SIRT_YOL}' ${y ? `fill='${dolu}'` : ''}/>${y ? '' : `<path d='M-9 -8V6M-6 -9V8M-3 -10V9M0 -10V9M3 -10V9M6 -9V8M9 -8V6' stroke-width='.6'/>`}</g>`; }).join('')}</g>`;
+export const Amblem = ({w = 160, r, dolu, zemin, stil}) => <i aria-hidden="true" style={{display: 'block', width: w, height: w, backgroundImage: svgUrl(amblemIc(r, dolu, zemin), 200, 200), backgroundSize: '100% 100%', ...stil}} />;
+
+/* ---------- gravür: görüntüyü çizgi kalınlığına çevirir ---------- */
+const isikAl = (c, w, h) => { const v = c.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, w, h).data, L = new Float32Array(w * h), H = new Uint32Array(256); for (let i = 0; i < L.length; i++) { const q = v[i * 4] * .299 + v[i * 4 + 1] * .587 + v[i * 4 + 2] * .114; L[i] = q; H[q | 0]++; } let a = 0, lo = 0, hi = 255; for (let i = 0; i < 256; i++) { a += H[i]; if (a < L.length * .03) lo = i; if (a < L.length * .965) hi = i; } const f = 1 / Math.max(30, hi - lo); for (let i = 0; i < L.length; i++) { const x = Math.min(1, Math.max(0, (L[i] - lo) * f)); L[i] = x * x * (3 - 2 * x) * .5 + x * .5; } return L; };
+/** kaynak: canvas (w×h). Dönen: saydam zeminli PNG veri adresi */
+export function gravur(kaynak, {w = 200, h = 250, kat = 2.4, adim = 2.55, renk = '#3a0a1c'} = {}) {
+  const L = isikAl(kaynak, w, h), al = (x, y) => { x = Math.min(w - 1.001, Math.max(0, x)); y = Math.min(h - 1.001, Math.max(0, y)); const i = x | 0, j = y | 0, u = x - i, v = y - j, a = L[j * w + i], b = L[j * w + i + 1], c = L[(j + 1) * w + i], d = L[(j + 1) * w + i + 1]; return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v; };
+  const c = document.createElement('canvas'); c.width = Math.round(w * kat); c.height = Math.round(h * kat); const g = c.getContext('2d'); g.scale(kat, kat); g.fillStyle = renk;
+  const cizgi = (yol, kal, adet) => { for (let j = -4; j < adet; j++) { const U = [], A = []; for (let x = -4; x <= w + 4; x += 1.6) { const [px, py, nx, ny] = yol(x, j), t = kal(al(px, py)); if (t < .06) { if (U.length > 1) dok(U, A); U.length = A.length = 0; continue; } U.push([px + nx * t / 2, py + ny * t / 2]); A.push([px - nx * t / 2, py - ny * t / 2]); } if (U.length > 1) dok(U, A); } };
+  const dok = (U, A) => { g.beginPath(); U.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); for (let i = A.length - 1; i >= 0; i--) g.lineTo(A[i][0], A[i][1]); g.fill(); };
+  // ana tarama: dalgalı yatay çizgiler; koyularda çapraz ikinci kat
+  cizgi((x, j) => { const y = j * adim + 3.4 * Math.sin(x * .032 + j * .05) + 1.4 * Math.sin(x * .071 - j * .09); return [x, y, 0, 1]; }, l => .22 + (1 - l) * adim * .82, Math.ceil(h / adim) + 5);
+  cizgi((x, j) => { const y = j * adim * 1.25 - h * .6 + x * .85; return [x, y, -.647, .762]; }, l => l < .46 ? (.46 - l) * adim * 1.15 : 0, Math.ceil(h * 2.1 / (adim * 1.25)));
+  return c.toDataURL('image/png');
+}
+/** kur.resim varsa o, yoksa yüzü olmayan büst (varlik/bust.png, aynı gravür kuralıyla çizilir) */
+let bust = null; const bekle = new Set();
+function bustAl() { if (bust || bekle.basladi) return; bekle.basladi = true; const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = 200; c.height = 250; c.getContext('2d', {willReadFrequently: true}).drawImage(i, 0, 0, 200, 250); bust = gravur(c); bekle.forEach(f => f(bust)); }; i.src = bustResim; }
+export function Vesikalik({resim, w = 118, stil}) { const [b, setB] = useState(bust); useEffect(() => { if (resim || b) return; bekle.add(setB); bustAl(); return () => { bekle.delete(setB); }; }, [resim]); const u = resim || b; return <div className="vsk" style={{width: w, height: w * 1.25, ...stil}}>{u && <img src={u} alt="" draggable="false" />}</div>; }
+/** Dosyadan gelen fotoğrafı kırp ve gravüre çevir. k: {x,y,z} kaydırma ve yakınlık */
+export function fotoGravur(img, k = {x: 0, y: 0, z: 1}) { const w = 200, h = 250, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); const o = Math.max(w / img.width, h / img.height) * k.z, gw = img.width * o, gh = img.height * o, px = Math.max(w - gw, Math.min(0, (w - gw) / 2 + k.x * w)), py = Math.max(h - gh, Math.min(0, (h - gh) * .32 + k.y * h)); g.imageSmoothingQuality = 'high'; g.drawImage(img, px, py, gw, gh); return gravur(c); }
+
+/* ---------- imza ---------- */
+/** Noktalardan kalınlığı hıza göre değişen mürekkep */
+export function murekkep(P) { if (P.length < 2) { const [x, y] = P[0]; return {d: `M${x - 1.6} ${y}a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0`, o: `M${x - 2} ${y}h4`}; } const q = [P[0]]; for (const p of P) { const s = q.at(-1); if (Math.hypot(p[0] - s[0], p[1] - s[1]) > 1.6) q.push(p); } if (q.length < 2) q.push([q[0][0] + 1, q[0][1]]);
+  let k = 2.2; const U = [], A = []; q.forEach((p, i) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1; k += (Math.max(.9, 3.5 - m * .13) - k) * .3; const u = Math.min(i, q.length - 1 - i), t = k * Math.min(1, .3 + u * .24) / 2; U.push([p[0] - dy / m * t, p[1] + dx / m * t]); A.push([p[0] + dy / m * t, p[1] - dx / m * t]); });
+  const f = x => +x.toFixed(1), yum = L => L.map((p, i) => { if (!i) return ''; const n = L[i + 1]; return n ? `Q${f(p[0])} ${f(p[1])} ${f((p[0] + n[0]) / 2)} ${f((p[1] + n[1]) / 2)}` : `L${f(p[0])} ${f(p[1])}`; }).join(''); A.reverse(); return {d: `M${f(U[0][0])} ${f(U[0][1])}${yum(U)}L${f(A[0][0])} ${f(A[0][1])}${yum(A)}Z`, o: `M${f(q[0][0])} ${f(q[0][1])}${yum(q)}`}; }
+/** Kayıtlı imza; canli: baştan çizilir */
+export function Imza({cizgi = [], w = 200, canli, renk = '#1c1030', gecik = 0, stil}) { const id = useId().replace(/:/g, ''), k = useRef(); useEffect(() => { if (!canli || !k.current) return; const M = [...k.current.querySelectorAll('mask path')], t = gsap.timeline({delay: gecik}); M.forEach(m => t.fromTo(m, {strokeDashoffset: 1}, {strokeDashoffset: 0, duration: .22 + Math.min(.9, (m.getAttribute('d').length || 0) / 1500), ease: 'power1.inOut'})); return () => t.kill(); }, [canli]);
+  return <svg ref={k} className="imz" width={w} height={w * .4} viewBox="0 0 400 160" style={stil} aria-hidden="true">{canli && <defs>{cizgi.map((c, i) => <mask key={i} id={id + i} maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="180"><path d={c.o} pathLength="1" fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round" strokeDasharray="1.02 2" /></mask>)}</defs>}{cizgi.map((c, i) => <path key={i} d={c.d} fill={renk} mask={canli ? `url(#${id}${i})` : undefined} />)}</svg>; }
+export function ImzaAlani({cizgi = [], degis, w = 400}) { const s = useRef(), P = useRef(null), c = useRef(), [, tz] = useState(0), nok = e => { const r = s.current.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 160]; };
+  const bas = e => { e.currentTarget.setPointerCapture(e.pointerId); P.current = [nok(e)]; ses.kalem(); }, cek = e => { if (!P.current) return; const E = e.nativeEvent.getCoalescedEvents?.() || [e]; for (const q of E.length ? E : [e]) P.current.push(nok(q)); c.current.setAttribute('d', murekkep(P.current).d); }, birak = () => { if (!P.current) return; const y = murekkep(P.current); P.current = null; c.current.setAttribute('d', ''); degis([...cizgi, y].slice(-24)); tz(x => x + 1); };
+  return <div className="imzA pe" style={{width: w}}><svg ref={s} viewBox="0 0 400 160" width={w} height={w * .4} onPointerDown={bas} onPointerMove={cek} onPointerUp={birak} onPointerCancel={birak} role="img" aria-label="İmza alanı"><path d="M24 122H376" stroke="#5a0f27" strokeOpacity=".35" strokeWidth="1" strokeDasharray="2 4" /><path d="M30 112l9 9m0-9l-9 9" stroke="#5a0f27" strokeOpacity=".5" strokeWidth="1.3" />{cizgi.map((x, i) => <path key={i} d={x.d} fill="#1c1030" />)}<path ref={c} fill="#1c1030" /></svg>{cizgi.length > 0 && <button className="bag" onClick={() => { ses.kagit(); degis([]); }}>Sil</button>}</div>; }

@@ -2,13 +2,15 @@
 import {depo} from './depo.js';
 let A = null, ana, muz, yank, gur;
 const ac = () => { if (A) { if (A.state === 'suspended') A.resume(); return A; } try { A = new AudioContext(); } catch { return null; }
-  ana = A.createGain(); ana.gain.value = .8; const k = A.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 4; ana.connect(k); k.connect(A.destination); muz = A.createGain(); muz.gain.value = 0; muz.connect(ana);
+  ana = A.createGain(); ana.gain.value = seviye; const k = A.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 4; ana.connect(k); k.connect(A.destination); muz = A.createGain(); muz.gain.value = 0; muz.connect(ana);
   const n = A.sampleRate * 2.4, b = A.createBuffer(2, n, A.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); } yank = A.createConvolver(); yank.buffer = b; const y = A.createGain(); y.gain.value = .32; yank.connect(y); y.connect(ana);
   gur = A.createBuffer(1, A.sampleRate, A.sampleRate); const g = gur.getChannelData(0); for (let i = 0; i < g.length; i++) g[i] = Math.random() * 2 - 1; return A; };
 const acik = () => depo.al().ayar.ses && ac();
 const zarf = (g, t, a, v, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
 function ton(f, {t = A.currentTime, tur = 'sine', v = .1, a = .005, d = .3, hedef = ana, y = 0, kay = 0, lp = 0} = {}) { const o = A.createOscillator(), g = A.createGain(); o.type = tur; o.frequency.setValueAtTime(f, t); if (kay) o.frequency.exponentialRampToValueAtTime(Math.max(20, f * kay), t + a + d); zarf(g, t, a, v, d); let s = o; if (lp) { const q = A.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = lp; o.connect(q); s = q; } s.connect(g); g.connect(hedef); if (y) { const w = A.createGain(); w.gain.value = y; g.connect(w); w.connect(yank); } o.start(t); o.stop(t + a + d + .05); }
 function hisir({t = A.currentTime, v = .1, a = .002, d = .1, f = 2000, q = .8, tur = 'bandpass', kay = 0, hedef = ana, y = 0} = {}) { const s = A.createBufferSource(), g = A.createGain(), k = A.createBiquadFilter(); s.buffer = gur; s.loop = true; k.type = tur; k.frequency.setValueAtTime(f, t); if (kay) k.frequency.exponentialRampToValueAtTime(f * kay, t + a + d); k.Q.value = q; zarf(g, t, a, v, d); s.connect(k); k.connect(g); g.connect(hedef); if (y) { const w = A.createGain(); w.gain.value = y; g.connect(w); w.connect(yank); } s.start(t, Math.random() * .8); s.stop(t + a + d + .05); }
+/** Şafakta sesler kısılır */
+let seviye = .8; export function sesSeviye(v) { seviye = v; if (A) ana.gain.setTargetAtTime(v, A.currentTime, .5); }
 export const ses = {
   tik(p = 1) { if (acik()) { hisir({v: .035, d: .025, f: 3200 * p, q: 3}); ton(1500 * p, {v: .012, d: .03, tur: 'triangle'}); } },
   kagit() { if (acik()) { hisir({v: .11, a: .05, d: .24, f: 2600, q: .5, kay: 1.8}); hisir({t: A.currentTime + .1, v: .05, a: .03, d: .16, f: 5200, q: .6, kay: .6}); } },

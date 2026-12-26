@@ -1,6 +1,6 @@
 // Masa seansının sırası: 2, 12 ve 50 dakikalık oturumlarda ne sorulacak?
 import {gelenKartlar, bekleyenHata, bugun} from '../depo.js';
-import {yeniKartlar, kartKoltuk} from './kartlar.js';
+import {yeniKartlar, kartKoltuk, KONU_KART, BY_ID} from './kartlar.js';
 import {SORULAR} from './sorular.js';
 import {VAKALAR} from './vakalar.js';
 import {radar} from '../radar.js';
@@ -11,6 +11,8 @@ export function hizBecerisi(d) { const s = d.drill?.sk || {}, iyi = k => { const
 /** Zayıf konu: vakası bitmiş, soru üreteci olan en düşük konu */
 export function zayifKonu(d, haric = []) { const R = radar(d), b = VAKALAR.filter(v => d.vaka[v.kod]?.bitti && !haric.includes(v.kod)).map(v => R.konu.find(k => k.kod === v.kod)).sort((a, c) => a.p - c.p); return b[0]?.kod || null; }
 export function soruSec(kod, n) { const l = SORULAR.filter(s => s.konu === kod); return l[n % l.length]?.id; }
+/** Tek konuya çalışma: önce kartları, sonra sınav soruları */
+export function konuAkis(d, kod) { const l = (KONU_KART[kod] || []).filter(id => BY_ID[id]).sort((a, b) => (d.kart[a]?.due || 0) - (d.kart[b]?.due || 0)).slice(0, 4).map(id => ({tur: 'kart', id, k: kartKoltuk(id)})), s = SORULAR.filter(x => x.konu === kod).length ? [0, 1].map(i => ({tur: 'sinav', id: soruSec(kod, d.tohum + i), k: 0})) : []; return [...l.slice(0, 2), {tur: 'hiz', k: 5}, ...s.slice(0, 1), ...l.slice(2), ...s.slice(1)]; }
 export function akisKur(d, dk) {
   const g = gelenKartlar(d), y = yeniKartlar(d, 6), o = [], kart = id => ({tur: 'kart', id, k: kartKoltuk(id)}), hiz = () => ({tur: 'hiz', k: 5});
   if (dk <= 2) { const l = [...g.slice(0, 3)]; while (l.length < 3 && y.length) l.push(y.shift()); return [kart(l[0]), hiz(), kart(l[1]), hiz(), kart(l[2])].filter(x => x.tur !== 'kart' || x.id); }

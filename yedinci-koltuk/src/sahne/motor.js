@@ -20,7 +20,7 @@ export class Motor {
     this.mIn = gecis('uniform sampler2D a;uniform vec2 p;void main(){vec3 c=texture2D(a,vUv).rgb*4.;c+=texture2D(a,vUv+p*vec2(1,1)).rgb+texture2D(a,vUv+p*vec2(-1,1)).rgb+texture2D(a,vUv+p*vec2(1,-1)).rgb+texture2D(a,vUv+p*vec2(-1,-1)).rgb;gl_FragColor=vec4(c/8.,1.);}', {a: {value: null}, p: {value: new THREE.Vector2()}});
     this.mCik = gecis('uniform sampler2D a,b;uniform vec2 p;uniform float k;void main(){vec3 c=vec3(0.);c+=texture2D(a,vUv+p*vec2(-2,0)).rgb+texture2D(a,vUv+p*vec2(2,0)).rgb+texture2D(a,vUv+p*vec2(0,-2)).rgb+texture2D(a,vUv+p*vec2(0,2)).rgb;c+=2.*(texture2D(a,vUv+p*vec2(-1,1)).rgb+texture2D(a,vUv+p*vec2(1,1)).rgb+texture2D(a,vUv+p*vec2(1,-1)).rgb+texture2D(a,vUv+p*vec2(-1,-1)).rgb);gl_FragColor=vec4(c/12.*k+texture2D(b,vUv).rgb,1.);}', {a: {value: null}, b: {value: null}, p: {value: new THREE.Vector2()}, k: {value: .9}});
     this.mSon = gecis(/* glsl */`
-uniform sampler2D a,b,i;uniform float g,T,oran,guc,kar,sars,kayik;uniform vec2 m;uniform vec3 kr;
+uniform sampler2D a,b,i;uniform float g,T,oran,guc,kar,sars,kayik;uniform vec2 m;uniform vec3 kr;uniform float saf;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){
  vec2 uv=vUv;vec2 c=(uv-.5);float d=length(c*vec2(oran,1.));
@@ -40,8 +40,9 @@ void main(){
  s+=texture2D(i,uv).rgb*guc;
  s*=1.-.42*smoothstep(.45,1.15,d);
  s+=(h(vUv*913.+fract(T))-.5)*.022;
+ s*=mix(vec3(1.),vec3(.74,.60,.50),saf);
  s=mix(s,vec3(0.),kar);
- gl_FragColor=vec4(s,1.);}`, {a: {value: null}, b: {value: null}, i: {value: null}, g: {value: 0}, T: ortak.uT, oran: {value: 1}, guc: {value: .8}, kar: {value: 0}, sars: {value: 0}, kayik: {value: .28}, m: {value: new THREE.Vector2(.5, .5)}, kr: {value: renk('#ffd9e6')}});
+ gl_FragColor=vec4(s,1.);}`, {a: {value: null}, b: {value: null}, i: {value: null}, g: {value: 0}, T: ortak.uT, oran: {value: 1}, guc: {value: .8}, kar: {value: 0}, saf: {value: 0}, sars: {value: 0}, kayik: {value: .28}, m: {value: new THREE.Vector2(.5, .5)}, kr: {value: renk('#ffd9e6')}});
     this.boy(); this.son = performance.now(); this.dongu = this.dongu.bind(this);
     addEventListener('resize', () => this.boy()); addEventListener('pointermove', e => { this.isaret.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, {passive: true});
   }
@@ -66,7 +67,9 @@ void main(){
     this.gecisT = null; this.eski?.git?.(); this.eski = null; u.g.value = 0; return y;
   }
   sarsinti(g = 1, s = .5) { const u = this.mSon.uniforms.sars; gsap.killTweensOf(u); u.value = g; gsap.to(u, {value: 0, duration: s, ease: 'power2.out'}); }
-  karart(v, s = 1) { return gsap.to(this.mSon.uniforms.kar, {value: v, duration: s, ease: 'power1.inOut'}); }
+  karart(v, s = 1) { return gsap.to(this.mSon.uniforms.kar, {value: v, duration: s, ease: 'power1.inOut', overwrite: true}); }
+  /** Şafak ışığı: 0 gündüz, 1 kısık ve sıcak */
+  safak(v, s = 3) { gsap.to(this.mSon.uniforms.saf, {value: v, duration: s}); }
   /** 3B noktayı izleyen DOM etiketi */
   etiketle(el, nesne, {sahne = this.sahne, dy = 0, arka = null} = {}) { const e = {el, nesne, sahne, dy, arka}; this.etiket.add(e); return () => this.etiket.delete(e); }
   ciz(m, hedef) { this.dort.material = m; this.r.setRenderTarget(hedef); this.r.render(this.ds, this.dk); }

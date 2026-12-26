@@ -3,6 +3,8 @@ import {rng} from '../formup/lib/util.js';
 import {N, uc, tam, sec} from './sorular.js';
 const M = (k, ad) => ({tur: 'M1', k, ad}), A = (k, ad) => ({tur: 'A1', k, ad}), c = (t, n) => ({t, n}), U = n => `u_{${n}}`, SS = n => `S_{${n}}`;
 export const HALKA = [['Göster ki', 'aritmetik dizi'], ['Toplam', 'aritmetik toplam'], ['Büyüme', 'bileşik artış'], ['Sınır yılı', 'logaritma'], ['Sonsuz', 'geometrik seri']];
+/** Her halkanın istediği vize */
+export const VIZE = ['1.2', '1.2', '1.4', '1.7', '1.8'];
 export function kasaSoru(tohum) {
   const r = rng(tohum), d = tam(r, 6, 14), u = tam(r, 30, 80), p = tam(r, 3, 5), q = p + tam(r, 4, 6), n = sec(r, [12, 14, 16, 18, 20]), up = u + (p - 1) * d, uq = u + (q - 1) * d, s = n / 2 * (2 * u + (n - 1) * d);
   const P = tam(r, 6, 16) * 50, y = sec(r, [4, 5, 6, 7, 8]), g = 1 + y / 100, k = tam(r, 5, 9), R = P * g ** k; let K = Math.ceil(P * sec(r, [2, 2.5, 3]) / 100) * 100, kok = Math.log(K / P) / Math.log(g); while (Math.abs(kok - Math.round(kok)) < .04) { K += 100; kok = Math.log(K / P) / Math.log(g); } const m = Math.ceil(kok);
@@ -24,5 +26,5 @@ export function kasaSoru(tohum) {
       cozum: [c(`${P}\\cdot${N(g)}^{n}>${N(K)}`, 'n yıl sonraki rezerv hedefi geçsin.'), c(`${N(g)}^{n}>\\frac{${N(K)}}{${P}}`, 'Başlangıç miktarına bölündü.'), c(`n>${uc(kok, 4)}`, 'Logaritma ya da hesap makinesi.'), c(`n=${m}`, 'Tam yıl: yukarı.')]},
     {en: `The rival bank melts bars into coins. It melts ${a} bars in the first month. Every month after that, it melts $${N(o * 100)}\\%$ of the amount melted in the previous month. Find the total number of bars, $S$, that are melted if this never stops.`, tr: `Rakip banka külçeleri eritip para basıyor. İlk ay ${a} külçe eritiyor. Sonraki her ay, bir önceki ay eritilenin $\\%${N(o * 100)}$ kadarını eritiyor. Bu hiç durmazsa eritilecek toplam külçeyi, $S$, bul.`, bil: {S: T, r: o, u_1: a, S_inf: T}, verilen: [`u_1=${a}`, `r=${N(o)}`], harfler: 'u₁, r, S', hedef: {s: 'S', v: T, tur: 'tam'}, puan: [M('yol', 'sonsuz toplam formülü'), A('son', 'toplam')],
       ipucu: ['Oran birden küçük: terimler sönüyor. Frankfurt’taki kuleleri hatırla.', '$S_\\infty=\\dfrac{u_1}{1-r}$', `$S=\\dfrac{${a}}{1-${N(o)}}$`], tuzak: [{v: a / (1 + o), m: 'Paydada 1 eksi oran olacak. Çalınan eksi tam burada.', tur: 'isaret'}, {v: a * (1 - o), m: 'Bölmek yerine çarpmışsın.', tur: 'ters'}],
-      cozum: [c(`S=\\frac{${a}}{1-${N(o)}}`, 'Sonsuz geometrik toplam. |r| < 1.'), c(`S=${N(T)}`, `${a} bölü ${N(+(1 - o).toFixed(2))}.`)]}]};
+      cozum: [c(`S=\\frac{${a}}{1-${N(o)}}`, 'Sonsuz geometrik toplam. |r| < 1.'), c(`S=${N(T)}`, `${a} bölü ${N(+(1 - o).toFixed(2))}.`)]}].map((p, i) => ({...p, konu: VIZE[i]}))};
 }

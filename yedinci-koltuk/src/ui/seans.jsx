@@ -7,11 +7,11 @@ import {SinavKagidi} from './vaka.jsx';
 import {TelgrafCoz} from './telgraf.jsx';
 import {VarPozisyon} from './var.jsx';
 import {motor, sahneye, git, kaydir, sars} from './yonetmen.js';
-import {akisKur, hizBecerisi} from '../veri/akis.js';
+import {akisKur, konuAkis, hizBecerisi} from '../veri/akis.js';
 import {KOLTUK} from '../veri/koltuklar.js';
 import {SEHIR} from '../veri/sehirler.js';
 import {soz, KAPANIS} from '../veri/soz.js';
-import {BY_ID} from '../veri/kartlar.js';
+import {BY_ID, kartKoltuk} from '../veri/kartlar.js';
 import {VAKALAR} from '../veri/vakalar.js';
 import {SKILL, nextDrill} from '../formup/lib/drills.js';
 import {rng} from '../formup/lib/util.js';
@@ -21,8 +21,8 @@ import {radar} from '../radar.js';
 import {ses, muzik} from '../ses.js';
 
 const AD = {2: 'Kısa oturum', 12: 'Günlük oturum', 50: 'Uzun masa'};
-export function SeansEkran({dk = 12, ilk = 0}) {
-  const Q = useMemo(() => akisKur(depo.al(), dk), []), [i, setI] = useState(-1), L = useRef([]), t0 = useRef(performance.now()), [lafi, setLafi] = useState(null), seri = useRef(0), son = useRef(null), son2 = useRef([]), q = Q[i], bit = i >= Q.length, S = motor.al('salon'), not0 = useRef(radar(depo.al()).not).current;
+export function SeansEkran({dk = 12, ilk = 0, konu, kart}) {
+  const Q = useMemo(() => kart ? [{tur: 'kart', id: kart, k: kartKoltuk(kart)}] : konu ? konuAkis(depo.al(), konu) : akisKur(depo.al(), dk), []), [i, setI] = useState(-1), L = useRef([]), t0 = useRef(performance.now()), [lafi, setLafi] = useState(null), seri = useRef(0), son = useRef(null), son2 = useRef([]), q = Q[i], bit = i >= Q.length, S = motor.al('salon'), not0 = useRef(radar(depo.al()).not).current;
   const drill = useMemo(() => { if (q?.tur !== 'hiz') return null; const b = hizBecerisi(depo.al()); const x = nextDrill(depo.al(), rng(tohumAl()), son2.current, k => b.has(k.id)) || nextDrill(depo.al(), rng(tohumAl()), son2.current, () => true); son2.current = [...son2.current, x.skill].slice(-4); return x; }, [i]);
   useEffect(() => { let c = true; sahneye('salon', {murekkep: '#ffd9a8', nokta: [.5, .85], sure: 1.5}); const A = S.api; A.D.kapi = 1; A.D.isik7 = 1; S.rig.kes({p: [0, 2.0, 11], b: [0, 1.9, 0], fov: 40, x: 0, y: 0, z: 1}); A.bak('masa', 2.6, 'power2.out'); muzik.basla(new Date().getDate() % 9, 1); const z = setTimeout(() => c && setI(ilk), dk <= 2 ? 1500 : 2300); const g = e => { if (e.key === 'Escape') git('kure'); }; addEventListener('keydown', g); return () => { c = false; clearTimeout(z); removeEventListener('keydown', g); muzik.dur(); say({sn: Math.min(5400, Math.round((performance.now() - t0.current) / 1000))}); hemenKaydet(); }; }, []);
   // sıradaki söze ve kameraya geç

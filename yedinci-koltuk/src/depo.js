@@ -12,7 +12,7 @@ export function depoKur(ilk) {
     kullan(sec = x => x) { const son = useRef(); const al = useCallback(() => { const y = sec(d); return son.current !== undefined && es(son.current, y) ? son.current : (son.current = y); }, [sec]); return useSyncExternalStore(o.dinle, al); }};
   return o;
 }
-export const BOS = {surum: 1, kur: null, vaka: {}, kart: {}, drill: {}, disli: {}, hata: [], kanit: {}, gun: {}, telgraf: {cozulen: {}, son: null}, kasa: {}, pozisyon: {}, kapsul: null, ayar: {ses: true, muzik: true, perde: false, yalin: false, safak: true}, settings: {unlockAll: true}, canli: null, tohum: 1};
+export const BOS = {surum: 1, kur: null, vaka: {}, kart: {}, drill: {}, disli: {}, hata: [], kanit: {}, gun: {}, telgraf: {cozulen: {}, son: null}, kasa: {}, pozisyon: {}, kitap: {}, dosya: {}, kapsul: null, rutbe: null, ayar: {ses: true, muzik: true, perde: false, yalin: false, safak: true}, settings: {unlockAll: true}, canli: null, tohum: 1};
 export const depo = depoKur(BOS);
 const ANA = typeof window !== 'undefined' ? window.koltuk : null, AD = 'yedinci-koltuk';
 let zaman = null, hazir = false;
@@ -34,7 +34,8 @@ export const guc = (d, id) => d.kart[id] ? currentR(d.kart[id], simdi()) : 0;
 /** Hız sorusu sonucu */
 export function drillNotu(q, ok, ms) { depo.yaz(d => ({drill: applyDrill(d, q, ok, ms)})); say({soru: 1, dogru: ok ? 1 : 0}); }
 /** VAR Odası: hata kaydı. Aynı soru tohumu yedi gün sonra farklı sayılarla geri gelir. */
-export function hataYaz(h) { depo.yaz(d => ({hata: [{id: 'h' + simdi().toString(36) + Math.random().toString(36).slice(2, 5), t: simdi(), durum: 'acik', due: simdi(), ...h}, ...d.hata].slice(0, 400)})); }
+/** Aynı konuda aynı türden açık bir pozisyon varsa yenisi açılmaz, onun sayacı artar */
+export function hataYaz(h) { depo.yaz(d => { const e = d.hata.find(x => x.durum !== 'kapandi' && x.konu === h.konu && x.tur === h.tur); if (e) return {hata: [{...e, ...h, t: simdi(), n: (e.n || 1) + 1, durum: 'acik', due: simdi()}, ...d.hata.filter(x => x !== e)]}; return {hata: [{id: 'h' + simdi().toString(36) + Math.random().toString(36).slice(2, 5), t: simdi(), n: 1, durum: 'acik', due: simdi(), ...h}, ...d.hata].slice(0, 400)}; }); }
 export function hataGuncelle(id, o) { depo.yaz(d => ({hata: d.hata.map(h => h.id === id ? {...h, ...o} : h)})); }
 export const bekleyenHata = d => d.hata.filter(h => h.durum !== 'kapandi' && h.due <= simdi());
 /** Bir sonraki soru tohumu: aynı sayılar geri gelmesin */
