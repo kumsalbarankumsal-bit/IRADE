@@ -12,7 +12,7 @@ export function depoKur(ilk) {
     kullan(sec = x => x) { const son = useRef(); const al = useCallback(() => { const y = sec(d); return son.current !== undefined && es(son.current, y) ? son.current : (son.current = y); }, [sec]); return useSyncExternalStore(o.dinle, al); }};
   return o;
 }
-export const BOS = {surum: 1, kur: null, vaka: {}, kart: {}, drill: {}, disli: {}, hata: [], kanit: {}, gun: {}, telgraf: {cozulen: {}, son: null}, kasa: {}, pozisyon: {}, kitap: {}, dosya: {}, kapsul: null, rutbe: null, ayar: {ses: true, muzik: true, perde: false, yalin: false, safak: true}, settings: {unlockAll: true}, canli: null, tohum: 1};
+export const BOS = {surum: 1, kur: null, vaka: {}, kart: {}, drill: {}, disli: {}, hata: [], kanit: {}, gun: {}, telgraf: {cozulen: {}, son: null}, kasa: {}, kasalar: {}, sezon: 0, pozisyon: {}, kitap: {}, dosya: {}, kapsul: null, rutbe: null, ayar: {ses: true, muzik: true, perde: false, yalin: false, safak: true}, settings: {unlockAll: true}, canli: null, tohum: 1};
 export const depo = depoKur(BOS);
 const ANA = typeof window !== 'undefined' ? window.koltuk : null, AD = 'yedinci-koltuk';
 let zaman = null, hazir = false;
@@ -41,3 +41,6 @@ export const bekleyenHata = d => d.hata.filter(h => h.durum !== 'kapandi' && h.d
 /** Bir sonraki soru tohumu: aynı sayılar geri gelmesin */
 let _toh = 0;
 export function tohumAl() { _toh = Math.max(_toh, depo.al().tohum) + 1; const t = _toh; queueMicrotask(() => { if (depo.al().tohum < t) depo.yaz({tohum: t}); }); return (t * 2654435761 >>> 0) % 1000003 + 1; }
+/** Kasa kaydı: birinci sezonunki eski yerinde durur, ötekiler kasalar altında */
+export const kasaAl = (d, s = d.sezon || 0) => s ? d.kasalar?.[s] || {} : d.kasa;
+export const kasaYaz = (s, f) => depo.yaz(d => { const y = {...kasaAl(d, s), ...f(kasaAl(d, s))}; return s ? {kasalar: {...d.kasalar, [s]: y}} : {kasa: y}; });

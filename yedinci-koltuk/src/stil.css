@@ -243,3 +243,10 @@ p.bso{background:rgba(14,4,18,.66);padding:5px 16px 8px;width:max-content;max-wi
 @media (max-height:820px){.bnt,.biletler{transition:translate .45s cubic-bezier(.3,.7,.2,1)}.hiz:has(.hacik) .bnt,.hiz:has(.hacik) .biletler{translate:0 -6vh}}
 .sehirE>span{transition:opacity .25s,font-size .25s,transform .45s var(--ak)}.sehirE[data-y=sagust]>span{transform:translate(0,-14px)}
 .sehirE.skl>span{opacity:0!important}
+/* ---- koltuk seçici ---- */
+.kltl{display:grid;gap:3px;margin-top:16px;justify-items:start}.kltl button{display:grid;grid-template-columns:42px auto;gap:11px;align-items:center;text-align:left;color:#ffe9da;opacity:.62;transition:opacity .25s,transform .3s var(--ak);padding:1px 8px 1px 0}.kltl button:hover{opacity:1;transform:translateX(5px)}.kltl button.s{opacity:1}
+.kltm{position:relative;width:42px;height:42px;display:grid;place-items:center}.kltm svg{position:absolute;inset:0;overflow:visible}.kltm b{position:relative;font:600 20px/1 var(--bas);color:var(--kr)}.klta{font-weight:600;font-size:14.5px;line-height:1.2;text-shadow:0 0 6px #0a0310,0 0 14px #0a0310}.klta small{display:block;font-weight:450;font-size:12.8px;color:#d9b9c8}.kltl button:not(.s):not(:hover) .klta small{opacity:.7}
+@media (max-height:760px){.kltl{margin-top:9px;gap:0}.kltm{width:36px;height:36px}.kltl button{grid-template-columns:36px auto}}
+.eksi.yz:before{content:attr(data-y);width:auto;height:auto;background:none;font-size:var(--yb,40px)}
+.vzb.bos{pointer-events:none;border:0!important;opacity:.5}
+.pszn{display:flex;gap:3px;align-items:center}.pszn button{width:30px;height:30px;font:600 18px/1 var(--bas);color:#ffe9da;opacity:.55;border-radius:50%;border:1.2px solid transparent;transition:.2s}.pszn button:hover{opacity:1}.pszn button.s{opacity:1;border-color:#ffd9a8;color:#ffd9a8}

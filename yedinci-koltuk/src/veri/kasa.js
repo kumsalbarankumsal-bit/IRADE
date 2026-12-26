@@ -1,11 +1,12 @@
-// Kasa: birinci sezonun finali. Gerçek bir Section B sorusu gibi: beş parça, 12 puan, dokuz konunun karışımı.
+// Kasa: her sezonun finali. Gerçek bir Section B sorusu gibi: beş parça, 12 puan, o koltuğun konularından.
 import {rng} from '../formup/lib/util.js';
 import {N, uc, tam, sec} from './sorular.js';
+import {KASA2, KASA3, KASA4, KASA5} from './kasalar.js';
 const M = (k, ad) => ({tur: 'M1', k, ad}), A = (k, ad) => ({tur: 'A1', k, ad}), c = (t, n) => ({t, n}), U = n => `u_{${n}}`, SS = n => `S_{${n}}`;
-export const HALKA = [['Göster ki', 'aritmetik dizi'], ['Toplam', 'aritmetik toplam'], ['Büyüme', 'bileşik artış'], ['Sınır yılı', 'logaritma'], ['Sonsuz', 'geometrik seri']];
+const HALKA = [['Göster ki', 'aritmetik dizi'], ['Toplam', 'aritmetik toplam'], ['Büyüme', 'bileşik artış'], ['Sınır yılı', 'logaritma'], ['Sonsuz', 'geometrik seri']];
 /** Her halkanın istediği vize */
-export const VIZE = ['1.2', '1.2', '1.4', '1.7', '1.8'];
-export function kasaSoru(tohum) {
+const VIZE = ['1.2', '1.2', '1.4', '1.7', '1.8'];
+function kasaSoru(tohum) {
   const r = rng(tohum), d = tam(r, 6, 14), u = tam(r, 30, 80), p = tam(r, 3, 5), q = p + tam(r, 4, 6), n = sec(r, [12, 14, 16, 18, 20]), up = u + (p - 1) * d, uq = u + (q - 1) * d, s = n / 2 * (2 * u + (n - 1) * d);
   const P = tam(r, 6, 16) * 50, y = sec(r, [4, 5, 6, 7, 8]), g = 1 + y / 100, k = tam(r, 5, 9), R = P * g ** k; let K = Math.ceil(P * sec(r, [2, 2.5, 3]) / 100) * 100, kok = Math.log(K / P) / Math.log(g); while (Math.abs(kok - Math.round(kok)) < .04) { K += 100; kok = Math.log(K / P) / Math.log(g); } const m = Math.ceil(kok);
   const [o, oy] = sec(r, [[.5, 2], [.6, 2.5], [.75, 4], [.8, 5], [.9, 10]]), a = tam(r, 6, 15) * 10, T = Math.round(a * oy), bil = {d, u_1: u, n, ['u_' + p]: up, ['u_' + q]: uq, ['u_' + n]: u + (n - 1) * d, u_n: u + (n - 1) * d, ['S_' + n]: s, S_n: s};
@@ -28,3 +29,7 @@ export function kasaSoru(tohum) {
       ipucu: ['Oran birden küçük: terimler sönüyor. Frankfurt’taki kuleleri hatırla.', '$S_\\infty=\\dfrac{u_1}{1-r}$', `$S=\\dfrac{${a}}{1-${N(o)}}$`], tuzak: [{v: a / (1 + o), m: 'Paydada 1 eksi oran olacak. Çalınan eksi tam burada.', tur: 'isaret'}, {v: a * (1 - o), m: 'Bölmek yerine çarpmışsın.', tur: 'ters'}],
       cozum: [c(`S=\\frac{${a}}{1-${N(o)}}`, 'Sonsuz geometrik toplam. |r| < 1.'), c(`S=${N(T)}`, `${a} bölü ${N(+(1 - o).toFixed(2))}.`)]}].map((p, i) => ({...p, konu: VIZE[i]}))};
 }
+/** Sezonların kasaları. giris: film cümleleri; kapi: kapı açılınca; mektup: Bay Yuvarlak'ın notu; eksik: prova bitince eksik kalan iki halka */
+export const KASA = [
+  {halka: HALKA, vize: VIZE, soru: kasaSoru, giris: 'Gece yarısı. Bay Yuvarlak’ın kasası, yerin altı kat altında.', kapi: 'Dokuz şehirden çalınan bütün eksiler burada.', mektup: 'Bu turu sana yuvarladım, stajyer. Euler’in koltuğunda görüşürüz. B. Y.', eksik: 'Son iki halka logaritma ile sonsuz toplam istiyor.', yolcu: 'Eksileri yolcula', yer: 'Frankfurt, kasa'},
+  KASA2, KASA3, KASA4, KASA5];

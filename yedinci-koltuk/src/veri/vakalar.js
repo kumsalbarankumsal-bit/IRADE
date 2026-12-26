@@ -2,11 +2,9 @@
 // Adım türleri: film · kesif · tahmin · belge · tvm · itiraz · ad · cozum · imza · sinav
 import {N, uc} from './sorular.js';
 import {trSayi, komb} from '../mat/ifade.js';
-const M = (k, ad) => ({tur: 'M1', k, ad}), A = (k, ad) => ({tur: 'A1', k, ad}), c = (t, n, f) => ({t, n, f}), son = A('son', 'sonuç'), yol = M('yol', 'yöntem');
-const US = '⁰¹²³⁴⁵⁶⁷⁸⁹', ust = v => String(v).replace(/-/g, '⁻').replace(/\d/g, d => US[d]);
-const ondalik = k => k >= 0 ? ('1' + '0'.repeat(k)).replace(/\B(?=(\d{3})+$)/g, '.') : '0,' + '0'.repeat(-k - 1) + '1';
-
-export const VAKALAR = [
+import {M, A, c, son, yol, ust, ondalik} from './ortak.js';
+import {VAKA2} from './vaka2.js'; import {VAKA3} from './vaka3.js'; import {VAKA4} from './vaka4.js'; import {VAKA5} from './vaka5.js';
+const VAKA1 = [
 {kod: '1.1', yer: 'Cenevre', tarih: 'CERN', baslik: 'Görünmez proton', konu: 'Bilimsel gösterim', m: '#cfe3ff', v: '#8ff0d0', eksi: 'üssün önünden', eksiTex: '10^{-15}',
  adimlar: [
   {tur: 'film', kare: [
@@ -178,6 +176,8 @@ export const VAKALAR = [
     cozum: [c('K=\\binom{5}{3}\\cdot(-2)^3', 'İki parantezden x, üçünden −2.'), c('K=10\\cdot(-8)', 'Üç eksinin çarpımı eksi.'), c('K=-80', 'İşaret korunuyor.')]}]}},
   {tur: 'sinav'}]},
 ];
+/** Bütün vakalar, sezon ve şehir sırasıyla */
+export const VAKALAR = [...VAKA1, ...VAKA2, ...VAKA3, ...VAKA4, ...VAKA5].map(v => ({...v, sezon: +v.kod[0] - 1}));
 export const VAKA = Object.fromEntries(VAKALAR.map(v => [v.kod, v]));
 /** Eksi yuvalı TeX'i KaTeX diline çevirir: n numaralı yuvada ne görünsün */
 export const yuvaTex = (t, f) => t.replace(/\\yuva\{(\d)\}/g, (m, i) => `\\htmlData{yuva=${i}}{${f(+i)}}`);
