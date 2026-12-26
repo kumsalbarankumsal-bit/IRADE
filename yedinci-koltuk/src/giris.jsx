@@ -1,4 +1,5 @@
 import './stil.css';
+import gsap from 'gsap';
 import {createRoot} from 'react-dom/client';
 import {useEffect, useLayoutEffect, useRef} from 'react';
 import {AnimatePresence, motion, dokumaKur} from './ui/parca.jsx';
@@ -27,7 +28,7 @@ function Uyg() { const r = ekran.kullan(x => x.rota), b = ekran.kullan(x => x.bi
   return <><AnimatePresence mode="popLayout" onExitComplete={() => { gidiyor = 0; }}>{X && <X key={yk + '#' + n.current[1]} {...r} />}</AnimatePresence><AnimatePresence>{b && <motion.div key={b.z} className="bildir" role="status" initial={{y: -70, rotate: -3}} animate={{y: 0, rotate: 0}} exit={{y: -70}} transition={{type: 'spring', stiffness: 220, damping: 20}}>{b.t}</motion.div>}</AnimatePresence><GunKipi /></>; }
 async function basla() {
   const q = new URLSearchParams(location.search); dokumaKur(); await depoAc(); await Promise.race([Promise.all(['600 90px "Bodoni Moda Variable"', '700 90px "Instrument Sans Variable"', '500 40px Caveat', '400 40px "Courier Prime"'].map(f => document.fonts.load(f, 'ĞŞİığüöç19'))), new Promise(ok => setTimeout(ok, 1800))]); const m = motorKur(document.querySelector('#dunya'));
-  if (q.has('deneme')) { m.sabit = true; m.olcek = +(q.get('o') || .4); m.boy(); window.m = m; window.git = git; window.depo = depo; window.ekran = ekran; window.kare = (dt = .016) => m.kareCiz(dt); }
+  if (q.has('deneme')) { gsap.ticker.lagSmoothing(0); window.gsap = gsap; m.sabit = true; m.olcek = +(q.get('o') || .4); m.boy(); window.m = m; window.git = git; window.depo = depo; window.ekran = ekran; window.kare = (dt = .016) => m.kareCiz(dt); }
   addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === ',' && depo.al().kur) { e.preventDefault(); git('ayar'); } });
   window.koltuk?.menuden?.(r => { if (depo.al().kur) git(r); }); if (window.koltuk?.mac) document.documentElement.classList.add('mac');
   createRoot(document.querySelector('#kok')).render(<Uyg />); m.basla(); git(depo.al().kur ? 'kure' : (q.has('deneme') ? 'kure' : 'acilis')); window.hazir = true;
