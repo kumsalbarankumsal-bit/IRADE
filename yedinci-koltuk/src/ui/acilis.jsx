@@ -13,6 +13,7 @@ import {KOLTUK} from '../veri/koltuklar.js';
 import {depo, hemenKaydet} from '../depo.js';
 import {radar, PASAPORT, kalanGun} from '../radar.js';
 import {trSayi} from '../mat/ifade.js';
+import {TarihDamga} from './tambur.jsx';
 import {ses, muzik} from '../ses.js';
 
 const W = 420, H = 596, haftaSay = () => Math.max(1, Math.round(kalanGun() / 7));
@@ -37,6 +38,7 @@ const FILM = () => [
   {f: a => { a.bak('yedinci', .01); a.D.don = 0; gsap.to(a.D, {don: 1, duration: 1.5, delay: .7, ease: 'power2.inOut'}); motor.karart(1, .01); motor.karart(0, .7); ses.kagit(); }, s: 'Onları geri getirecek kişiyi bekliyorlar.', sure: 4.6},
 ];
 
+const iaYaz = v => { const n = Math.ceil((new Date(v + 'T12:00') - Date.now()) / 864e5); return n > 0 ? `${n} gün var.` : n === 0 ? 'Bugün.' : 'Bu tarih geçmiş.'; };
 /* ---------- kayıt masası ---------- */
 const ADIM = [['ad', 'Ad'], ['resim', 'Vesikalık'], ['imza', 'İmza'], ['desen', 'Desen'], ['durum', 'Başlangıç'], ['kapsul', 'Kapsül']];
 /** Kitabın o adımda yaklaştığı yer: sayfa noktası ve büyütme */
@@ -74,11 +76,11 @@ function KayitMasasi({duzen, bitti}) {
     desen: <><h2>Desenini çevir</h2><p>Paraların arkasındaki bu çizgiler tek bir kosinüs. Üç sayısını değiştir, desen sana kalsın.</p><div className="ak"><Desen t={t} yaz={yaz} /></div></>,
     durum: <><h2>Nereden başlıyorsun?</h2><p>7 Radarı ilk tahminini buradan kurar. Sonrasını yalnız cevaplarından öğrenir.</p><div className="ak"><div className="kys"><span>Son matematik notun</span><div className="ntl">{[1, 2, 3, 4, 5, 6, 7].map(n => <button key={n} className={t.not === n ? 's' : ''} aria-pressed={t.not === n} onClick={() => { ses.damga(); yaz({not: n}); }}>{n}</button>)}</div><button className={'bag ' + (t.not === 0 || t.not === null ? 'kln' : '')} onClick={() => { ses.tik(); yaz({not: 0}); }}>Bilmiyorum</button></div>
       <div className="kys"><span>Ekrana kalemle yazabiliyor musun?</span><div className="ikl">{[['Evet', true], ['Hayır', false]].map(([x, v]) => <button key={x} className={t.kalem === v ? 's' : ''} aria-pressed={t.kalem === v} onClick={() => { ses.tik(); yaz({kalem: v}); }}>{x}</button>)}</div><small className="kck soluk">Evet dersen sınav kâğıtlarının yanında karalama kâğıdı açık gelir.</small></div>
-      <div className="kys"><span>IA teslim tarihin</span><input type="date" className="kyt" value={t.iaT || ''} min="2026-12-01" max="2027-11-01" aria-label="IA teslim tarihi" onChange={e => yaz({iaT: e.target.value})} onKeyDown={e => e.stopPropagation()} /><small className="kck soluk">Belli değilse boş kalsın.</small></div></div></>,
+      <div className="kys"><span>IA teslim tarihin</span><TarihDamga deger={t.iaT} degis={v => yaz({iaT: v})} /><small className="kck soluk">{t.iaT ? <>{iaYaz(t.iaT)} <button className="bag" onClick={() => { ses.kagit(); yaz({iaT: ''}); }}>Sil</button></> : 'Tamburları çevir. Belli değilse dokunma.'}</small></div></div></>,
     kapsul: <><h2>Kasım 2027’deki sana</h2><p>Bir şey yaz, mühürleyelim. Sınav gününe kadar sen de açamazsın.</p><div className="ak" style={{marginTop: 14}}><div className="kmk"><textarea autoFocus value={mk} maxLength={280} placeholder="Sınavdan bir gece önceki sana…" aria-label="Kapsül mektubu" onChange={e => setMk(e.target.value)} onKeyDown={e => e.stopPropagation()} /></div></div></>,
   }[ad];
   const P = useMemo(() => [<PasKapak hex={PASAPORT(R.not)[1]} desen={t.desen} />, <div className="syf sol psi" style={{backgroundImage: `${tel('#8a3b4c', .42, t.desen, {R: 205, cx: 210, cy: 298, kat: 12})}, var(--dokuma)`}} />, null, <div className="syf psk ark" style={{'--kr': PASAPORT(R.not)[1]}} />], [t.desen, R.not]);
-  P[2] = <><Kimlik d={{...d, kur: {...t, ad: t.ad.trim() || '…'}}} R={R} canli={son} masa />{son && !duzen && <Damga yazi="Kabul edildi" alt={new Date().toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', year: 'numeric'})} w={186} don={-9} gecik={1.1} stil={{left: 16, top: 262, zIndex: 3}} sar={() => sars(1, .5)} />}</>;
+  P[2] = <><Kimlik d={{...d, kur: {...t, ad: t.ad.trim() || '…'}}} R={R} canli={son} masa />{son && !duzen && <Damga yazi="Kabul edildi" alt={new Date().toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', year: 'numeric'})} w={146} don={-11} gecik={1.1} stil={{left: 10, top: 244, zIndex: 3}} sar={() => sars(1, .5)} />}</>;
   return <><div className="ksah"><Kitap w={W} h={H} sayfa={P} s={s} x={X} y={Y} olcek={ol} egim={9} kalin={9} sinif="pas" /></div>
     <div className="sahne3"><AnimatePresence mode="popLayout">{!son && !rit && <Evrak key={ad} sinif="kyd"><div className="bant"><span><b>{duzen ? 'Kimliği düzenle' : 'Koltuk kaydı'}</b></span><span className="adimlar" aria-label={`${L.length} adımdan ${i + 1}.`}>{L.map(([k, y], j) => <button key={k} aria-label={y} title={y} disabled={!duzen && j > en} onClick={() => { ses.kagit(); setI(j); }}><i className={j < i ? 'gec' : j === i ? 'bu' : ''} /></button>)}</span></div>{GOVDE}
       <div className="dip">{ad === 'kapsul' ? <><Dg bas disabled={mk.trim().length < 3} onClick={muhurle}>Mühürle</Dg><button className="bag" onClick={kapat}>Sonra yazarım</button></> : <><Ana disabled={!tamam} onClick={ileri}>{i + 1 === L.length ? 'Kaydet' : ad === 'resim' && !t.resim ? 'Büst kalsın' : ad === 'imza' && !t.imza.length ? 'Sonra atarım' : 'Devam'}</Ana>{duzen && i + 1 < L.length && <button className="bag" onClick={kapat}>Kaydet ve dön</button>}</>}{i > 0 && <button className="bag soluk" onClick={() => { ses.kagit(); setI(i - 1); }}>Geri</button>}</div></Evrak>}</AnimatePresence></div>

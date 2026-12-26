@@ -39,4 +39,4 @@ try {
   await p.locator('.viz').waitFor({timeout: 9000}); await bekle(1500); await res(); const d = await p.evaluate(`JSON.stringify({v: depo.al().vaka['${kod}'], h: depo.al().hata.length, k: Object.keys(depo.al().kanit).length})`); not.push(d);
   await p.locator('.sahne3 .dip .ana').last().click(); await bekle(2600); await res();
 } catch (e) { uyari.push('DURDU ' + String(e).slice(0, 400)); await p.screenshot({path: `.gecici/o${kod.replace('.', '')}-hata.png`, timeout: 20000}).catch(() => {}); }
-console.log(`== ${kod} ${v.yer} ${sn(T0)} sn\n  ${not.join(' | ')}${uyari.length ? '\n  ! ' + uyari.join('\n  ! ') : ''}${hata.length ? '\n  HATA ' + [...new Set(hata)].slice(0, 5).join('\n  ') : ''}`); await kapat();
+console.log(`== ${kod} ${v.yer} ${sn(T0)} sn\n  ${not.join(' | ')}${uyari.length ? '\n  ! ' + uyari.join('\n  ! ') : ''}${hata.length ? '\n  HATA ' + [...new Set(hata)].slice(0, 5).join('\n  ') : ''}`); if (process.env.DOK) (await import('node:fs')).writeFileSync(process.env.DOK, JSON.stringify(await p.evaluate('depo.al()').catch(() => null))); await kapat();

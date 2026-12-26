@@ -1,7 +1,7 @@
 // Kasa: beş parçalı bir Section B sorusu. Plan → film → soru → kapı → ganimet
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {motion, AnimatePresence, Evrak, Ana, Dg, Damga, Alty, useTus} from './parca.jsx';
-import {Satir} from './satir.jsx';
+import {Satir, useLambaTusu, KIS} from './satir.jsx';
 import {Film} from './vaka.jsx';
 import {motor, sahneye, git, kaydir, sars, bildir} from './yonetmen.js';
 import {HALKA, VIZE, kasaSoru} from '../veri/kasa.js';
@@ -27,7 +27,7 @@ export function SoygunEkran() {
   const soru = useMemo(() => { if (!tohum) return null; const q = kasaSoru(tohum), p = q.parca.slice(0, n); return {...q, parca: p, puanTop: p.reduce((a, x) => a + x.puan.length, 0)}; }, [tohum]);
   useEffect(() => { A.sifirla(); A.kilit = k => { ses.gurle(.9); ses.disli(); }; sahneye('kasa', {murekkep: '#ffd98a', nokta: [.9, .7]}); A.bak('genel', .01); kaydir(true, 1.2, 530); muzik.basla(2, 1); return () => { z.current.forEach(clearTimeout); muzik.dur(); A.kilit = null; kaydir(false, .8); hemenKaydet(); }; }, []);
   useEffect(() => { const g = e => { if (e.key !== 'Escape') return; if (as === 'soru' && performance.now() - cik.current > 3500) { cik.current = performance.now(); bildir('Çıkarsan halkalar başa döner. Çıkmak için Esc’e bir daha bas.'); } else git('kure'); }; addEventListener('keydown', g); return () => removeEventListener('keydown', g); }, [as]);
-  useTus(() => as === 'soru' && setL(x => x === 1 ? 0 : 1), ['t', 'T']);
+  useLambaTusu(setL);
   const basla = () => { kaydir(false, 1.2); setAs('film'); };
   const soruyaGec = () => { setTohum(tohumAl()); setI(0); A.bak('genel', 1.6); kaydir(true, 1.4, 760); setAs('soru'); muzik.katman(2); };
   const halka = (k, x) => { setI(k + 1); A.bak('yakin', 1.1); sonra(550, () => { A.katman(k); muzik.katman(Math.min(5, 2 + k)); }); if (k + 1 < n) sonra(2900, () => A.bak('genel', 1.6)); };
@@ -38,13 +38,13 @@ export function SoygunEkran() {
       <div className="ak" style={{overflow: 'visible'}}><Plan viz={viz} /></div>
       <div className="dip">{prova ? <Ana onClick={basla}>{tam ? (d.kasa.acildi ? 'Yeni sayılarla soy' : 'Soyguna başla') : 'Provaya başla'}</Ana> : <Ana onClick={() => git({ad: 'vaka', kod: VIZE.find((k, j) => !viz[j])})}>{kisa(VIZE.find((k, j) => !viz[j]))} vakasına git</Ana>}{d.kasa.en != null && <span className="kck soluk">En iyi sonucun {d.kasa.en} / 12</span>}</div></Evrak>}
     {as === 'soru' && soru && <Evrak key="soru" genis sinif="kgt"><div className="bant"><span><b>{tam ? 'Soygun' : 'Prova'}</b></span><span>Paper 2, Section B</span></div>
-      <div style={{display: 'flex', gap: 14, alignItems: 'baseline', marginBottom: 6}}><b>[Maximum mark: {soru.puanTop}]</b><span style={{flex: 1}} /><button className="bag" onClick={() => { ses.tik(1.6); setL(l === 1 ? 0 : 1); }}>{l === 1 ? 'Lambayı kapat' : 'Türkçe lambası'} <kbd>T</kbd></button><button className="bag" onClick={() => setL(l === 2 ? 0 : 2)}>{l === 2 ? 'İngilizcesi' : 'Hepsi Türkçe'}</button></div>
+      <div style={{display: 'flex', gap: 14, alignItems: 'baseline', marginBottom: 6}}><b>[Maximum mark: {soru.puanTop}]</b><span style={{flex: 1}} /><button className="bag" onClick={() => { ses.tik(1.6); setL(l === 1 ? 0 : 1); }}>{l === 1 ? 'Lambayı kapat' : 'Türkçe lambası'} <kbd>{KIS}L</kbd></button><button className="bag" onClick={() => setL(l === 2 ? 0 : 2)}>{l === 2 ? 'İngilizcesi' : 'Hepsi Türkçe'}</button></div>
       <div className="ak"><Satir soru={soru} sinav konu="1.4" kimlik={{kasa: tohum}} lamba={l} hatali={k => { A.zorla(k); ses.disli(); }} parcaBitti={halka} bitti={bitir} /></div></Evrak>}
     {as === 'son' && r && <Son key="son" r={r} tam={tam} d={d} tekrar={() => { A.sifirla(); setR(null); setAs('film'); kaydir(false, 1); }} />}
   </AnimatePresence></div>
     <AnimatePresence>{as === 'film' && <Film key="film" kare={FILM(tam)} bitti={soruyaGec} />}</AnimatePresence>
     <AnimatePresence>{as === 'soru' && <motion.div className="hlk" initial={{opacity: 0, x: 40}} animate={{opacity: 1, x: 0, transition: {delay: .9}}} exit={{opacity: 0}}>{HALKA.slice(0, n).map(([ad, ne], k) => <div key={ad} className={k < i ? 'v' : k === i ? 's' : ''}><i /><span><b>{ad}</b>{k === i && <small>{ne}</small>}</span></div>)}</motion.div>}</AnimatePresence>
-    {as === 'kapi' && yazi && <div className="alty" key={yazi}><Alty s={yazi} /></div>}
+    {as === 'kapi' && yazi && <i className="agk" />}{as === 'kapi' && yazi && <div className="alty" key={yazi}><Alty s={yazi} /></div>}
     {as !== 'film' && as !== 'kapi' && <div className="vkc"><button className="bag2" onClick={() => git('kure')}>{as === 'soru' ? 'Kasadan çık' : 'Haritaya dön'} <kbd>Esc</kbd></button></div>}</>;
 }
 /** Ozalit plan: hazır halkalar dolu, eksikler kesik çizgi */
@@ -59,7 +59,7 @@ function Plan({viz}) { const R = [116, 96, 77, 59, 41], T = [-62, -30, 0, 30, 62
     {HALKA.map(([ad], i) => <motion.g key={ad} initial={{opacity: 0, x: 10}} animate={{opacity: 1, x: 0}} transition={{delay: 1.1 + i * .14}}><text x="276" y={32 + i * 58} className="pb" fill={viz[i] ? '#ffd98a' : '#d9f3f6'}>{ad}</text><text x="276" y={49 + i * 58} className="pk">{kisa(VIZE[i])}: {viz[i] ? 'hazır' : 'vize eksik'}</text></motion.g>)}</svg>; }
 function Son({r, tam, d, tekrar}) { const dk = r.sn / 60, h = r.top * 1.125;
   return <Evrak><div className="bant"><span><b>{tam ? 'Birinci sezonun finali' : 'Prova tutanağı'}</b></span><span>{trSayi(dk, 1)} dakika</span></div>
-    <div className="son2" style={{position: 'relative'}}><span className="bs2">{r.al}<small style={{fontSize: 34}}> / {r.top}</small></span><Damga yazi={tam ? 'Açıldı' : 'Prova'} alt={tam ? 'beş halka' : 'üç halka'} w={190} don={-9} gecik={.7} stil={{right: 0, top: -6}} sar={() => sars(.7, .4)} /></div>
-    <div className="ak" style={{position: 'relative', marginTop: 12}}>{tam ? <><p>Bir uzun soruyu baştan sona tek başına çözdün. Sınavda her kâğıtta böyle üç soru var ve kâğıdın yarısı onlardan geliyor.</p><p style={{marginTop: 10}} className="kck soluk">{r.top} puana sınavda aşağı yukarı {trSayi(h, 1)} dakika düşer. Sen {trSayi(dk, 1)} dakikada bitirdin.</p><p className="el" style={{color: 'var(--bordo)', marginTop: 22, maxWidth: 300}}>Bu turu sana yuvarladım, stajyer. Euler’in koltuğunda görüşürüz. B. Y.</p></>
+    <div className="son2" style={{position: 'relative'}}><span className="bs2">{r.al}<small style={{fontSize: 34}}> / {r.top}</small></span><Damga yazi={tam ? 'Açıldı' : 'Prova'} alt={tam ? 'beş halka' : 'üç halka'} w={172} don={-8} gecik={.7} stil={{right: -2, top: -12}} sar={() => sars(.7, .4)} /></div>
+    <div className="ak" style={{position: 'relative', marginTop: 24}}>{tam ? <><p>Bir uzun soruyu baştan sona tek başına çözdün. Sınavda her kâğıtta böyle üç soru var ve kâğıdın yarısı onlardan geliyor.</p><p style={{marginTop: 10}} className="kck soluk">{r.top} puana sınavda aşağı yukarı {trSayi(h, 1)} dakika düşer. Sen {trSayi(dk, 1)} dakikada bitirdin.</p><p className="el" style={{color: 'var(--bordo)', marginTop: 22, maxWidth: 300}}>Bu turu sana yuvarladım, stajyer. Euler’in koltuğunda görüşürüz. B. Y.</p></>
       : <><p>Üç halka döndü, kapı kıpırdadı. Alarm çalmadan çıktın.</p><p style={{marginTop: 10}}>Son iki halka logaritma ile sonsuz toplam istiyor. {VIZE.slice(3).filter(k => !d.vaka[k]?.bitti).map(kisa).join(' ve ') || 'İkisi de'} vizesini alınca kapıyı gerçekten açacaksın.</p></>}</div>
     <div className="dip"><Ana onClick={() => git({ad: 'kure', final: tam})}>{tam ? 'Eksileri yolcula' : 'Haritaya dön'}</Ana><button className="bag" onClick={tekrar}>Yeni sayılarla tekrar</button></div></Evrak>; }
