@@ -14,7 +14,7 @@ export function Evrak({children, genis, sag, sinif = '', stil}) { useEffect(() =
 export function Dg({bas, acik, mini, className = '', onClick, children, ...o}) { return <button className={`dg ${bas ? 'bas' : ''} ${acik ? 'acik' : ''} ${mini ? 'mini' : ''} ${className}`} onClick={e => { ses.tik(); onClick?.(e); }} {...o}>{children}</button>; }
 /** Enter/Boşluk ile de ilerleyen ana düğme */
 export function useTus(f, tuslar = ['Enter', ' ']) { const r = useRef(f); r.current = f; useEffect(() => { const g = e => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; const h = e.target; if (h.closest?.('math-field,input,textarea,[contenteditable]')) return; if (h.closest?.('button,[role=slider],[role=switch]') && tuslar.includes(e.key) && h !== document.body && e.key !== 'Escape' && !h.classList.contains('ana')) return; if (tuslar.includes(e.key)) { e.preventDefault(); r.current?.(e); } }; addEventListener('keydown', g); return () => removeEventListener('keydown', g); }, []); }
-export function Ana({onClick, children, ...o}) { useTus(() => { if (!o.disabled) { ses.tik(); onClick(); } }); return <Dg bas className="ana" onClick={onClick} {...o}>{children}</Dg>; }
+export function Ana({onClick, children, tus, ...o}) { useTus(() => { if (!o.disabled) { ses.tik(); onClick(); } }, tus); return <Dg bas className="ana" onClick={onClick} {...o}>{children}</Dg>; }
 /** Kazınmış cetvel kaydırıcı */
 export function Surgu({ad, min, max, adim, deger, degis, goster, cent = 28, ters = false, kap}) {
   const yol = useRef(), tp = useRef(), son = useRef(deger), oran = v => { const o = (v - min) / (max - min || 1); return ters ? 1 - o : o; };

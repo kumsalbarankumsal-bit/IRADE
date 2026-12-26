@@ -11,7 +11,7 @@ export class Motor {
     this.r = new THREE.WebGLRenderer({canvas: tuval, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false});
     this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.toneMapping = THREE.NoToneMapping; this.r.autoClear = false;
     this.tuval = tuval; this.yalin = yalin; this.sahneler = {}; this.sahne = null; this.eski = null; this.t = 0; this.hiz = 1; this.etiket = new Set(); this.dinle = new Set();
-    this.isaret = new THREE.Vector2(0, 0); this.isaretY = new THREE.Vector2(0, 0); this.kare = 16; this.olcek = 1; this.durdu = false;
+    this.isaret = new THREE.Vector2(0, 0); this.isaretY = new THREE.Vector2(0, 0); this.olcek = 1; this.durdu = false; this.uy = {L: [], sure: 6, son: 0, yuk: -1e9, kilit: 0, dene: null};
     this.dort = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)), null); this.dort.frustumCulled = false; this.dk = new THREE.Camera(); this.ds = new THREE.Scene(); this.ds.add(this.dort);
     const hf = {type: THREE.HalfFloatType, samples: yalin ? 0 : 4, depthBuffer: true};
     this.A = new THREE.WebGLRenderTarget(2, 2, hf); this.B = new THREE.WebGLRenderTarget(2, 2, hf);
@@ -44,10 +44,11 @@ void main(){
  s=mix(s,vec3(0.),kar);
  gl_FragColor=vec4(s,1.);}`, {a: {value: null}, b: {value: null}, i: {value: null}, g: {value: 0}, T: ortak.uT, oran: {value: 1}, guc: {value: .8}, kar: {value: 0}, saf: {value: 0}, sars: {value: 0}, kayik: {value: .28}, m: {value: new THREE.Vector2(.5, .5)}, kr: {value: renk('#ffd9e6')}});
     this.boy(); this.son = performance.now(); this.dongu = this.dongu.bind(this);
+    for (const t of ['pointermove', 'pointerdown', 'wheel', 'resize']) addEventListener(t, () => kimilda(), {passive: true});
     addEventListener('resize', () => this.boy()); addEventListener('pointermove', e => { this.isaret.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, {passive: true});
   }
   boy() {
-    const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), d = Math.min(2, devicePixelRatio || 1) * this.olcek;
+    const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), p = Math.min(2, devicePixelRatio || 1); this.tavan = this.sabit ? 1 : Math.min(1, Math.sqrt(6.2e6 / (w * h * p * p))); const d = p * Math.min(this.olcek, this.sabit ? 9 : this.tavan);
     this.r.setPixelRatio(d); this.r.setSize(w, h, false); const W = Math.round(w * d), H = Math.round(h * d); this.A.setSize(W, H); this.B.setSize(W, H);
     let x = W, y = H; for (const t of this.isi) { x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); t.setSize(x, y); }
     ortak.uCoz.value.set(W, H); ortak.uD.value = d; this.mSon.uniforms.oran.value = w / h; this.oran = w / h;
@@ -58,7 +59,7 @@ void main(){
   al(ad) { if (!this.sahneler[ad]) { const s = this.kurucu[ad](this); s.ad = ad; this.sahneler[ad] = s; this.kameraBoy(s); } return this.sahneler[ad]; }
   /** Sahneye geç. nokta: ekranda geçişin büyüdüğü yer (0..1), sure sn; sure 0 ise kes */
   async git(ad, {nokta = [.5, .5], sure = 1.5, murekkep = '#ffd9e6', veri} = {}) {
-    const y = this.al(ad); if (this.sahne === y) { y.gel?.(veri, true); return y; }
+    kimilda(sure); const y = this.al(ad); if (this.sahne === y) { y.gel?.(veri, true); return y; }
     if (this.gecisT) { this.gecisT.progress(1); }
     this.eski = this.sahne; this.sahne = y; y.gel?.(veri, false); const u = this.mSon.uniforms;
     if (!this.eski || !sure) { this.eski?.git?.(); this.eski = null; u.g.value = 0; return y; }
@@ -97,21 +98,32 @@ void main(){
       e.el.style.visibility = gorun > .02 ? 'visible' : 'hidden'; e.el.style.opacity = gorun; e.el.style.transform = `translate3d(${((n.x * .5 + .5) * innerWidth).toFixed(2)}px,${((.5 - n.y * .5) * innerHeight + e.dy).toFixed(2)}px,0)`; }
   }
   dongu(z) {
-    if (this.durdu) return; this.raf = requestAnimationFrame(this.dongu); const ham = Math.min(100, z - this.son); this.son = z; if (document.hidden) return;
-    // yavaş ekran kartında çözünürlüğü kendiliğinden düşür, rahatlayınca geri çıkar
-    this.kare += (ham - this.kare) * .05; if (!this.sabit && z - (this.olcekZ || 0) > 2500) { if (this.kare > 24 && this.olcek > .55) { this.olcek = Math.max(.55, this.olcek - .15); this.olcekZ = z; this.boy(); } else if (this.kare < 12.5 && this.olcek < 1) { this.olcek = Math.min(1, this.olcek + .1); this.olcekZ = z; this.boy(); } }
-    this.kareCiz(ham / 1000 * this.hiz);
+    if (this.durdu) return; this.raf = requestAnimationFrame(this.dongu); if (document.hidden) { this.son = z; return; }
+    // yirmi saniye kıpırtı yoksa (kâğıt başında çözüyorsan) sahne saniyede 30 kareyle yetinir: pil dayansın
+    const ham = z - this.son, bos = !this.sabit && z - hareketZ > 20000; if (bos && ham < 29) return; this.son = z;
+    if (!this.sabit && !bos) this.uyarla(ham, z); this.kareCiz(Math.min(100, ham) / 1000 * this.hiz);
+  }
+  /** Ekran kartı yetişemiyorsa çözünürlüğü düşür, rahatlayınca geri çıkar. Ortancaya bakar: tek tük takılma ölçüyü bozmaz. */
+  uyarla(ham, z) {
+    const U = this.uy; if (ham > 250) return; U.L.push(ham); if (U.L.length < 72) return; const m = U.L.sort((a, b) => a - b)[36]; U.L = [];
+    if (U.dene) { const [m0, o] = U.dene; U.dene = null; if (m > m0 * .93) { this.olcek = o; this.boy(); U.kilit = z + 90000; } return; } // küçültmek işe yaramadı: sebep çözünürlük değil
+    if (z < U.kilit) return; this.olcek = Math.min(this.olcek, this.tavan);
+    if (m > 21.5 && this.olcek > .5) { if (z - U.yuk < 15000) U.sure = Math.min(180, U.sure * 2.5); U.dene = [m, this.olcek]; U.son = z; this.olcek = Math.max(.5, this.olcek - .14); this.boy(); }
+    else if (m < 18.4 && this.olcek < this.tavan && z - U.son > U.sure * 1000) { this.olcek = Math.min(this.tavan, this.olcek + .1); U.yuk = U.son = z; this.boy(); }
   }
   basla() { this.durdu = false; this.son = performance.now(); this.raf = requestAnimationFrame(this.dongu); }
 }
 
 /** Kamera kolu: yumuşak hedefler, hafif el titremesi, işaretçiye göre paralaks */
+/** Son hareket: işaretçi, kamera ya da sahne geçişi. sn: hareketin süreceği zaman */
+let hareketZ = 0;
+export const kimilda = (sn = 0) => { hareketZ = Math.max(hareketZ, performance.now() + sn * 1000); };
 export class Rig {
   constructor(kamera, {p = [0, 0, 5], b = [0, 0, 0], fov = 35, sal = .12, par = .35} = {}) {
     this.k = kamera; this.p = new THREE.Vector3(...p); this.b = new THREE.Vector3(...b); this.f = {v: fov}; this.sal = sal; this.par = par; this.t = Math.random() * 9; this.rol = {v: 0}; this.x = {v: 0}; this.y = {v: 0}; this.z = {v: 1}; this._b = new THREE.Vector3(); this._s = new THREE.Vector3(); this._u = new THREE.Vector3(); this.guncel(0, {x: 0, y: 0});
   }
   kes({p, b, fov, x, y, z}) { gsap.killTweensOf([this.p, this.b, this.f, this.x, this.y, this.z]); if (p) this.p.set(...p); if (b) this.b.set(...b); if (fov) this.f.v = fov; if (x != null) this.x.v = x; if (y != null) this.y.v = y; if (z != null) this.z.v = z; }
-  git({p, b, fov, rol, x, y, z}, sure = 2, ease = 'power3.inOut') { const o = {duration: sure, ease, overwrite: 'auto'}; const l = [];
+  git({p, b, fov, rol, x, y, z}, sure = 2, ease = 'power3.inOut') { kimilda(sure); const o = {duration: sure, ease, overwrite: 'auto'}; const l = [];
     if (p) l.push(gsap.to(this.p, {x: p[0], y: p[1], z: p[2], ...o})); if (b) l.push(gsap.to(this.b, {x: b[0], y: b[1], z: b[2], ...o})); if (fov) l.push(gsap.to(this.f, {v: fov, ...o})); if (rol != null) l.push(gsap.to(this.rol, {v: rol, ...o})); if (x != null) l.push(gsap.to(this.x, {v: x, ...o})); if (y != null) l.push(gsap.to(this.y, {v: y, ...o})); if (z != null) l.push(gsap.to(this.z, {v: z, ...o})); return l.length ? l[0] : null; }
   guncel(dt, i) {
     this.t += dt; const k = this.k, d = this.p.distanceTo(this.b), s = this.sal * d * .012, t = this.t; this._b.copy(this.b); this._s.copy(this.p);

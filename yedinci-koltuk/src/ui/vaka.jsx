@@ -19,8 +19,10 @@ const Bant = ({v, i, n, sag}) => <div className="bant"><span><b>{v.yer}</b>{v.ta
 /* ---------- film ---------- */
 export function Film({kare, bitti, gecilir = true, otomatik = true}) {
   const [i, setI] = useState(0), k = kare[i], cz = useRef(), sayac = useRef();
-  const ir = useRef(0); ir.current = i; const ileri = useCallback(() => { ses.tik(1.3); if (ir.current + 1 >= kare.length) bitti(); else setI(ir.current + 1); }, [kare, bitti]);
-  useEffect(() => { cagir(k.f); k.ses && ses[k.ses]?.(); const sure = k.sure || 2.6 + k.s.length * .062 + (k.evrak ? 1.8 : 0); if (otomatik) { sayac.current = gsap.fromTo(cz.current, {scaleX: 0}, {scaleX: 1, duration: sure, ease: 'none', onComplete: ileri}); } return () => sayac.current?.kill(); }, [i]);
+  // ekran değişirken film bir süre daha ekranda durur: artık sahneye karışmasın
+  const yol = useRef(ekran.al().rota), bitik = () => ekran.al().rota !== yol.current;
+  const ir = useRef(0); ir.current = i; const ileri = useCallback(() => { if (bitik()) return; ses.tik(1.3); if (ir.current + 1 >= kare.length) bitti(); else setI(ir.current + 1); }, [kare, bitti]);
+  useEffect(() => { if (bitik()) return; cagir(k.f); k.ses && ses[k.ses]?.(); const sure = k.sure || 2.6 + k.s.length * .062 + (k.evrak ? 1.8 : 0); if (otomatik) { sayac.current = gsap.fromTo(cz.current, {scaleX: 0}, {scaleX: 1, duration: sure, ease: 'none', onComplete: ileri}); } return () => sayac.current?.kill(); }, [i]);
   useTus(ileri, ['Enter', ' ', 'ArrowRight']); useTus(() => i > 0 && setI(i - 1), ['ArrowLeft']);
   return <motion.div className="pe" style={{position: 'fixed', inset: 0, zIndex: 3, cursor: 'pointer'}} onClick={ileri} initial={{opacity: 1}} exit={{opacity: 0, transition: {duration: .3}}}>
     <motion.div className="bant3 u" initial={{y: '-100%'}} animate={{y: 0}} exit={{y: '-100%'}} transition={{duration: .8, ease: [.3, .7, .2, 1]}} /><motion.div className="bant3 a" initial={{y: '100%'}} animate={{y: 0}} exit={{y: '100%'}} transition={{duration: .8, ease: [.3, .7, .2, 1]}} />

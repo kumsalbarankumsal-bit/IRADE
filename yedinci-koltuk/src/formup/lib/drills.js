@@ -6,6 +6,7 @@
 import * as LG from "../data/logos/engine.js";
 import { SPEED, SPEED_BY_ID, num } from "../data/drills/speed.js";
 import { rng, shuffle, hashStr } from "./util.js";
+import { hizIyi, sikTemiz, hizYolu, sikDoldur } from "../../veri/hizyol.js";
 
 /* Görülen sorular: Bloom filtresi (2^19 bit ≈ 64 KB; 60.000 soruda yanlış-pozitif < %1).
    Bir yıldan uzun süre aynı sorunun tekrar gelmemesini sağlar; yer kaplamaz. */
@@ -74,26 +75,19 @@ export function pickSkill(s, r, recent = [], filter = () => true) {
 function speedQuestion(k, lv, r) {
   const S = SPEED_BY_ID[k.key];
   const g = S.gen(r, lv);
+  if (!hizIyi(k.key, g.q, g.a)) return null;
   let opts;
   if (g.opts) opts = g.opts.map((o) => ({ t: o.t, ok: !!o.ok }));
   else {
     opts = [{ t: g.a, ok: true }];
-    const has = (t) => opts.some((o) => o.t.replace(/\s/g, "") === t.replace(/\s/g, ""));
-    for (const tr of g.traps || []) if (tr && tr.t && !has(tr.t) && opts.length < 4) opts.push({ t: tr.t, ok: false, why: tr.why });
-    if (typeof g.n === "number" && Number.isFinite(g.n)) {
-      const n = g.n;
-      const step = Math.abs(n) >= 100 ? 10 : 1;
-      for (const v of shuffle([n + step, n - step, n + 2 * step, n - 2 * step, n * 2, n + 5 * step, -n], r)) {
-        if (opts.length >= 4) break;
-        const t = num(v);
-        if (!has(t) && Number.isFinite(v)) opts.push({ t, ok: false, why: "Hesap hatası" });
-      }
-    }
-    for (const t of shuffle(g.pool || [], r)) { if (opts.length >= 4) break; if (!has(t)) opts.push({ t, ok: false }); }
+    for (const tr of g.traps || []) if (tr && tr.t) opts.push({ t: tr.t, ok: false, why: tr.why });
+    opts = sikTemiz(k.key, opts).slice(0, 4);
+    if (k.key !== "prime") for (const t of [...shuffle(g.pool || [], r), ...shuffle(sikDoldur(k.key, g.a, g.n), r)]) { if (opts.length >= 4) break; opts = sikTemiz(k.key, [...opts, { t, ok: false, why: g.pool ? undefined : "Hesap hatası" }]); }
+    if (opts.length < 3 && k.key !== "prime") return null;
     opts = shuffle(opts, r);
   }
   const body = g.opts ? `${g.q}|${g.opts.map((o) => o.t).sort().join(",")}` : `${g.q}|${g.a}`;
-  return { src: "speed", skill: k.id, lv, q: g.q, qe: g.qe, opts, sec: S.sec[lv - 1], key: `${k.id}|${body}${RECALL.has(k.id) ? `|w${week()}` : ""}` };
+  return { src: "speed", skill: k.id, lv, q: g.q, qe: g.qe, opts, yol: hizYolu(k.key, g.q, g.a ?? opts.find((o) => o.ok).t), sec: S.sec[lv - 1], key: `${k.id}|${body}${RECALL.has(k.id) ? `|w${week()}` : ""}` };
 }
 
 function logosQuestion(k, lv, r) {
@@ -103,6 +97,10 @@ function logosQuestion(k, lv, r) {
   let q = LG.goreveDonustur(base, want);
   if (q.gorev !== want) q = LG.goreveDonustur(base, want === "hataAvi" ? "elemeli" : "hataAvi");
   if (q.gorev === "klasik") return null; // çoktan seçmeliye çevrilemeyen (sistem, formül düzenleme): atla
+  // payı paydasına eşit kesir sorulmaz; paydası sıfır olan şık gösterilmez
+  const bos = (p) => Array.isArray(p) ? p.some(bos) : p && typeof p === "object" ? (p.k === "kesir" && /^-?\d+$/.test(String(p.p)) && (Math.abs(p.p) === Math.abs(p.q) || +p.q === 1)) || Object.values(p).some(bos) : false;
+  if (bos(base.parcalar)) return null;
+  if (q.secenekler) { q = { ...q, secenekler: q.secenekler.filter((o) => o.dogru || !/\/0(?!\d)|(?<![\d])(\d+)\/\1(?!\d)|\/1(?![\d])/.test(o.metin)) }; if (q.secenekler.length < 3) return null; }
   const key = `${k.id}|${LG.parcaMetin(base.parcalar)}|${base.talimat}${RECALL.has(k.id) ? `|w${week()}` : ""}`;
   return { src: "logos", skill: k.id, lv, task: q.gorev, L: q, sec: LOGOS_SEC[b.kademe][lv - 1] * (q.gorev === "hataAvi" ? 1.2 : 1), key };
 }
@@ -120,7 +118,7 @@ export function nextDrill(s, r = Math.random, recent = [], filter = () => true, 
     // önce kendi seviyesinde dene; o seviyede yeni soru kalmadıysa bir üst seviyeye geç
     for (let lv = stat(d, k.id).lv; lv <= 3; lv++) {
       let cand = null;
-      for (let t = 0; t < 4 && !cand; t++) {
+      for (let t = 0; t < 14 && !cand; t++) {
         try { cand = k.src === "speed" ? speedQuestion(k, lv, r) : logosQuestion(k, lv, r); } catch (e) { cand = null; }
         if (cand && seenKey(cand.key)) cand = null;
       }
