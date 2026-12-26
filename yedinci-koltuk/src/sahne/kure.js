@@ -98,10 +98,10 @@ export function kureKur(motor) {
     fragmentShader: `varying float vD,vG,vS,vA;uniform float uT,uGor;void main(){vec2 p=gl_PointCoord*2.-1.;float d=length(p),w=fwidth(d);vec3 c;float a;
      float kor=exp(-d*d*26.),hal=exp(-d*d*5.);float ny=.5+.5*sin(uT*3.4);
      if(vD<.5){c=vec3(.95,.70,.80);a=exp(-d*d*9.)*.55;}
-     else if(vD<1.5){c=vec3(1.,.86,.58);a=kor*.9+(1.-smoothstep(w*.5,w*1.6,abs(d-.66)))*.8;}
+     else if(vD<1.5){c=vec3(1.,.86,.58);a=kor*(.45+.2*ny)+(1.-smoothstep(w*.5,w*1.6,abs(d-.66)))*.34;}
      else if(vD<3.5){c=mix(vec3(.93,.55,.70),vec3(.72,1.,.86),smoothstep(.25,.9,vG));a=(kor*1.1+hal*.16)*(.35+.65*vG);}
      else{c=vec3(1.,.50,.28);float q=fract(uT*.8);a=kor*1.2+hal*(.2+.25*ny)+(1.-smoothstep(w,w*2.4,abs(d-q)))*(1.-q)*.9;}
-     a+=vS*(1.-smoothstep(w,w*2.,abs(d-.82)))*.9;a*=vA*uGor*(1.-smoothstep(.92,1.,d));gl_FragColor=vec4(c,clamp(a,0.,1.));}`});
+     a+=vS*(1.-smoothstep(w,w*2.,abs(d-.82)))*.3;a*=vA*uGor*(1.-smoothstep(.92,1.,d));gl_FragColor=vec4(c,clamp(a,0.,1.));}`});
   const isiklar = new THREE.Points(ng, isikM); isiklar.frustumCulled = false; isiklar.renderOrder = 5; kure.add(isiklar);
   // ışık sütunları
   const sut = new THREE.InstancedMesh(new THREE.CylinderGeometry(.0016, .0042, 1, 8, 1, true).translate(0, .5, 0), isima({r: '#c9f7df', frag: 'a=pow(1.-vUv.y,1.6)*.85;'}), N); { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); yp.forEach((p, i) => { q.setFromUnitVectors(Y, p); m.compose(p, q, new THREE.Vector3(1, .0001, 1)); sut.setMatrixAt(i, m); }); } sut.frustumCulled = false; kure.add(sut);

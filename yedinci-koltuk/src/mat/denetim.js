@@ -10,8 +10,11 @@ function dogruMu(b, e) {
 }
 const ondalikVar = a => { let v = false; gez(a, x => { if (x.t === 'n' && (/\./.test(x.h) || x.v >= 100)) v = true; }); return v; };
 /** Elle yazılmış bir ondalık, gerçek değerin yuvarlanmışı mı? (en az 3 anlamlı basamak) */
-function yuvarlamaMi(A, B, x, y, yak) { const g = Math.abs(x - y) / Math.max(1e-300, Math.abs(x), Math.abs(y)); const lit = [A, B].map((q, i) => { while (q.t === 'par') q = q.a; let s = q; if (q.t === 'top' && q.c.length === 1) s = q.c[0].d; if (s.t === 'n') return {h: s.h, v: i ? y : x, d: i ? x : y}; const bl = bilimsel(q); return bl ? {bl, v: i ? y : x, d: i ? x : y} : null; }).filter(Boolean);
-  for (const l of lit) { if (l.h) { const b = (l.h.split('.')[1] || '').length, bir = l.h.includes('.') ? 10 ** -b : 1; const anl = l.h.replace('.', '').replace(/^0+/, '').length; if (Math.abs(l.v - l.d) <= bir * .5000001 && anl >= (yak ? 1 : 3)) return true; } else if (Math.abs(l.v - l.d) <= Math.abs(l.d) * .005) return true; } return g < .0045; }
+function yuvarlamaMi(A, B, x, y, yak) { let tamLit = false; const g = Math.abs(x - y) / Math.max(1e-300, Math.abs(x), Math.abs(y)); const lit = [A, B].map((q, i) => { while (q.t === 'par') q = q.a; let s = q; if (q.t === 'top' && q.c.length === 1) s = q.c[0].d; if (s.t === 'n') return {h: s.h, v: i ? y : x, d: i ? x : y}; const bl = bilimsel(q); return bl ? {h: bl.h, kat: 10 ** bl.k, v: i ? y : x, d: i ? x : y} : null; }).filter(Boolean);
+  // yazılan sayının kendi son basamağı kadar pay: 765 yerine 768 olmaz, 1647,01 yerine 1650 olur
+  for (const l of lit) { const on = l.h.includes('.'), anl = l.h.replace('.', '').replace(/^0+/, '').length, bir = (l.kat || 1) * (on ? 10 ** -l.h.split('.')[1].length : 10 ** Math.max(0, Math.min(/0*$/.exec(l.h)[0].length, anl - 3))); if (Math.abs(l.v - l.d) <= bir * .5000001 && anl >= (yak ? 1 : 3)) return true; if (!on && !l.kat) tamLit = true; }
+  return !tamLit && g < .0045 && (noktaVar(A) || noktaVar(B)); }
+const noktaVar = a => { let v = false; gez(a, x => { if (x.t === 'n' && x.h.includes('.')) v = true; }); return v; };
 const ort = s => Array.isArray(s.bil) ? s.bil : [s.bil];
 const hepsi = (b, E) => { let m = 2; for (const e of E) { const d = dogruMu(b, e); if (d <= 0) return d; m = Math.min(m, d); } return m; };
 
@@ -75,9 +78,9 @@ export function denetle(metin, soru, onceki = []) {
   if (d === -1) return {durum: 'yanlis', ast: a, tex: T, mesaj: 'Bu satır hesaplanamıyor: sıfıra bölme ya da negatif sayının logaritması var.', hata: {tur: 'islem', tex: T}};
   if (d === 0) {
     const kn = b.c.map(x => deger(x, E[0]));
-    for (const t of soru.tuzak || []) { const i = b.c.findIndex((x, j) => (!t.s || b.c.some(q => q.t === 's' && q.ad === t.s)) && esit(kn[j], t.v, 5e-3) && (kapali(x) || !t.kapali)); if (i >= 0 && !(H.s && b.c[i].t === 's')) return {durum: 'yanlis', ast: a, tex: T, mesaj: t.m, hata: {tur: t.tur || 'tuzak', tex: ekli ? T : isaretle(b, {id: b.c[i].id})}}; }
+    for (const t of soru.tuzak || []) { const i = b.c.findIndex((x, j) => !(H.s && x.t === 's') && (!t.s || b.c.some(q => q.t === 's' && q.ad === t.s)) && esit(kn[j], t.v, 5e-3) && (kapali(x) || !t.kapali)); if (i >= 0) return {durum: 'yanlis', ast: a, tex: T, mesaj: t.m, hata: {tur: t.tur || 'tuzak', tex: ekli ? T : isaretle(b, {id: b.c[i].id})}}; }
     const h = teshis(b, E, soru); if (h) { const ic = ekli ? {...b, c: [b.c[0], b.c[1]]} : b; let tx = isaretle(ic, h); if (ekli) tx = '=' + isaretle(a, h); return {durum: 'yanlis', ast: a, tex: T, mesaj: hataMetni(h, b), hata: {tur: h.tur, tex: tx}}; }
-    if (H.v != null && H.s && b.c.some(x => x.t === 's' && x.ad === H.s)) { const o = b.c.find(x => kapali(x)), v = o && deger(o); if (o && v && Math.abs(v - H.v) / Math.abs(H.v || 1) < .06) return {durum: 'yanlis', ast: a, tex: T, mesaj: 'Çok yakın. Büyük ihtimalle ara adımda yuvarladın; hesap makinesinde ekrandaki sayıyı bozmadan devam et.', hata: {tur: 'yuvarlama', tex: T}}; }
+    if (H.v != null && H.s && b.c.some(x => x.t === 's' && x.ad === H.s)) { const o = b.c.find(x => kapali(x)), v = o && deger(o); if (o && v && Math.abs(v - H.v) / Math.abs(H.v || 1) < .06) return {durum: 'yanlis', ast: a, tex: T, mesaj: H.tur === 'tam' ? 'Çok yakın ama tutmuyor. Bu sorunun cevabı tam çıkar; adımlardan birinde ufak bir kayma var.' : 'Çok yakın. Büyük ihtimalle ara adımda yuvarladın; hesap makinesinde ekrandaki sayıyı bozmadan devam et.', hata: {tur: H.tur === 'tam' ? 'islem' : 'yuvarlama', tex: T}}; }
     return {durum: 'yanlis', ast: a, tex: T, mesaj: 'Bu satır öncekinden gelmiyor. İki tarafı ayrı ayrı hesapla: hangi taraf tutmuyor?', hata: {tur: 'islem', tex: T}};
   }
   // doğru satır
@@ -90,7 +93,7 @@ function sonMu(b, H, E, ekli) {
   if (H.tur === 'ifade') { const e = H.d || oku(H.tex), lim = H.dugum || dugumSay(e) + 1; const x = b.c.at(-1); if (dugumSay(x) <= lim && !x.c?.some?.(q => q.d?.t === 'par' && H.acik) && E.every(o => esit(deger(x, o), deger(e, o)))) return {ok: !H.kosul || H.kosul(x)}; return {}; }
   if (H.tur === 'esitsizlik') return {ok: b.o[0] === H.o && b.c[0].t === 's' && kapali(b.c[1]) && esit(deger(b.c[1]), H.v, 5e-3)};
   const i = b.c.findIndex(x => x.t === 's' && x.ad === H.s); const x = i >= 0 ? b.c.find((q, j) => j !== i && kapali(q)) : ekli && kapali(b.c[1]) ? b.c[1] : null; if (!x) return {};
-  const v = deger(x); if (H.tur === 'bilim') { const bl = bilimsel(x); if (!bl) return {ok: false, m: 'Değer doğru. Şimdi a × 10ᵏ biçiminde yaz.'}; if (!(Math.abs(bl.m) >= 1 && Math.abs(bl.m) < 10)) return {ok: false, m: 'Doğru sayı, yanlış kıyafet: a, 1 ile 10 arasında olmalı.'}; return {ok: esit(v, H.v, 5.1e-3)}; }
+  const v = deger(x); if (H.tur === 'bilim') { const bl = bilimsel(x); if (!bl) return {ok: false, m: 'Değer doğru. Şimdi a × 10ᵏ biçiminde yaz.'}; if (!(Math.abs(bl.m) >= 1 && Math.abs(bl.m) < 10)) return {ok: false, m: 'Doğru sayı, yanlış kıyafet: a, 1 ile 10 arasında olmalı.'}; if (esit(v, H.v)) return {ok: true}; if (bl.h.replace('.', '').length < 3) return {ok: false, m: 'Doğru yoldasın ama 3 anlamlı basamak gerekiyor.'}; return {ok: Math.abs(v - H.v) <= .5001 * 10 ** (Math.floor(Math.log10(Math.abs(H.v))) - 2)}; }
   const ks = x.t === 'top' && x.c.length === 1 ? x.c[0].d : x; if (ks.t === 'kes' && esit(v, H.v) && H.tur === 'tam') { const o = t => Math.abs(Math.round(deger(t))), eb = (m, n) => n ? eb(n, m % n) : m; if (eb(o(ks.a), o(ks.b)) > 1 || o(ks.b) === 1) return {ok: false, m: 'Doğru. Bir de sadeleştir.'}; }
   if (esit(v, H.v)) return {ok: true}; if (H.tur === 'tam') return {ok: false};
   const g = Math.abs(v - H.v), bas = H.tur === '2ob' ? .0051 : .5001 * 10 ** (Math.floor(Math.log10(Math.abs(H.v))) - 2); if (g <= bas) return {ok: true}; return {ok: false, m: H.tur === '2ob' ? 'Para iki ondalıkla yazılır.' : 'Doğru yoldasın ama 3 anlamlı basamak gerekiyor.'};

@@ -29,7 +29,7 @@ function Kapak({basla}) { const [w, h] = useBoyut(); useEffect(() => { const L =
 /* ---------- film ---------- */
 const Isim = ({i}) => <div className="isb"><motion.b initial={{opacity: 0, x: -34, clipPath: 'inset(0 100% 0 0)'}} animate={{opacity: 1, x: 0, clipPath: 'inset(0 0% 0 0)'}} transition={{duration: .5, ease: [.2, .8, .2, 1]}}>{KOLTUK[i].ad}</motion.b><motion.span initial={{opacity: 0}} animate={{opacity: 1, transition: {delay: .28}}}>{KOLTUK[i].yer}</motion.span></div>;
 const FILM = () => [
-  {f: a => { a.D.kapi = 0; a.D.isik7 = 0; a.D.don = 0; a.ad(''); a.bak('disari', .01); motor.karart(0, 2.2); setTimeout(() => a.bak('esik', 5.5, 'power1.inOut'), 60); muzik.basla(4, 0); }, s: 'Kasım 2027. Kapının arkasında yuvarlak bir masa var.', sure: 4.8},
+  {f: a => { a.D.kapi = 0; a.D.isik7 = 0; a.D.don = 0; a.ad(''); a.bak('disari', .01); motor.mSon.uniforms.kar.value = 1; motor.karart(0, 2.2); setTimeout(() => a.bak('esik', 5.5, 'power1.inOut'), 60); muzik.basla(4, 0); }, s: 'Kasım 2027. Kapının arkasında yuvarlak bir masa var.', sure: 4.8},
   {f: a => { a.kapi(1, 2.8); a.bak('masa', 4.6); ses.gurle(2); }, s: 'Yedi koltuk. Altısı dolu.', sure: 4.4},
   ...[0, 1, 2, 3, 4, 5].map(i => ({f: a => { a.yuz(i, i ? .95 : 1.3, 'power3.inOut'); ses.kagit(); if (i === 2) muzik.katman(1); if (i === 4) muzik.katman(2); }, s: ' ', ust: <Isim i={i} />, sure: i ? 1.75 : 2.2})),
   {f: a => { a.isik7(1, 1.6); a.bak('koltuk', 3.2); ses.zil(); }, s: 'Yedincisi boş. İsimliğin üstünde henüz ad yok.', sure: 4.8},
@@ -93,7 +93,7 @@ function Isimlik({ad, bitti}) { const [y, setY] = useState(0), gun = kalanGun();
 
 export function AcilisEkran({duzen, film}) {
   const [as, setAs] = useState(duzen ? 'masa' : film ? 'film' : 'kapak'), hafta = haftaSay(), adR = useRef(''), F = useMemo(FILM, []);
-  useEffect(() => { sahneye('salon', {murekkep: '#ffd9a8', nokta: [.5, .5]}); const A = motor.al('salon'); A.rig.kes({x: 0, y: 0, z: 1}); if (!duzen) { motor.karart(1, .01); A.api.D.kapi = 0; A.api.bak('disari', .01); } return () => { muzik.dur(); motor.karart(0, .8); }; }, []);
+  useEffect(() => { sahneye('salon', {murekkep: '#ffd9a8', nokta: [.5, .5]}); const A = motor.al('salon'); A.rig.kes({x: 0, y: 0, z: 1}); if (as === 'kapak') { motor.karart(1, .01); A.api.D.kapi = 0; A.api.bak('disari', .01); } return () => { muzik.dur(); motor.karart(0, .8); }; }, []);
   useEffect(() => { if (as !== 'masa') return; const A = motor.al('salon'); A.api.kapi(1, .01); A.api.isik7(1, .8); A.api.bak('koltuk', duzen ? .01 : 1.8); A.rig.git({x: -.2}, 1.4); motor.karart(.5, 1.4); if (!duzen) muzik.basla(0, 0); return () => { A.rig.git({x: 0}, 1.2); }; }, [as]);
   useEffect(() => { const g = e => { if (e.key !== 'Escape') return; if (duzen) git('pasaport'); else if (as === 'film') filmBitti(); }; addEventListener('keydown', g); return () => removeEventListener('keydown', g); }, [as]);
   const filmBitti = useCallback(() => { if (film) return git('kure'); setAs('ara'); motor.karart(1, .7); ses.gurle(1); setTimeout(() => setAs(x => x === 'ara' ? 'masa' : x), 2700); }, []);

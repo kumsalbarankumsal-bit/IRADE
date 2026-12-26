@@ -101,7 +101,7 @@ export function tex(a, o = {}) {
 export const kapali = a => { while (a.t === 'par') a = a.a; if (a.t === 'n' || (a.t === 's' && ['π', 'e'].includes(a.ad))) return true; if (a.t === 'top' && a.c.length === 1) return kapali(a.c[0].d); if (a.t === 'kes') return tamMi(a.a) && tamMi(a.b); if (a.t === 'car') return bilimsel(a); if (a.t === 'yuz') return a.a.t === 'n'; return false; };
 const tamMi = a => { while (a.t === 'par') a = a.a; return a.t === 'n' && Number.isInteger(a.v) || a.t === 'top' && a.c.length === 1 && tamMi(a.c[0].d); };
 /** a × 10^k biçimi mi? {m, k} ya da null */
-export const bilimsel = a => { while (a.t === 'par') a = a.a; let i = 1; if (a.t === 'top' && a.c.length === 1) { i = a.c[0].i; a = a.c[0].d; } if (a.t !== 'car' || a.c.length !== 2 || a.c[0].d.t !== 'n' || a.c[1].o === '÷') return null; const u = a.c[1].d; if (u.t !== 'us' || u.a.t !== 'n' || u.a.v !== 10 || !(tamMi(u.b))) return null; return {m: i * a.c[0].d.v, k: deger(u.b)}; };
+export const bilimsel = a => { while (a.t === 'par') a = a.a; let i = 1; if (a.t === 'top' && a.c.length === 1) { i = a.c[0].i; a = a.c[0].d; } if (a.t !== 'car' || a.c.length !== 2 || a.c[0].d.t !== 'n' || a.c[1].o === '÷') return null; const u = a.c[1].d; if (u.t !== 'us' || u.a.t !== 'n' || u.a.v !== 10 || !(tamMi(u.b))) return null; return {m: i * a.c[0].d.v, k: deger(u.b), h: a.c[0].d.h}; };
 export const dugumSay = a => { let n = 0; gez(a, x => { if (x.t !== 'par') n++; }); return n; };
 export const islemVar = a => { let v = false; gez(a, x => { if (['car', 'us', 'kok', 'log', 'ln', 'bin', 'fak', 'fn', 'kes'].includes(x.t) || (x.t === 'top' && x.c.length > 1)) v = true; }); return v; };
 /** Hesap şeridi: metin → sayı */

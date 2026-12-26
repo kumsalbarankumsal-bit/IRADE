@@ -1,0 +1,5 @@
+// Sahnelerin çizim yükü: üçgen, çağrı ve kare süresi.  node arac/yuk.mjs 1.1 1.2 …
+import {ac} from './cek.mjs';
+const {p, hata, kapat} = await ac('index.html?deneme&o=.3', {w: 1280, h: 800, d: 1}); await p.waitForFunction('window.hazir', null, {timeout: 25000}); await p.waitForTimeout(800);
+for (const ad of process.argv.slice(2)) console.log(ad.padEnd(11), await p.evaluate(async ad => { const t = performance.now(); const s = m.al(ad); const kur = performance.now() - t; await m.git(ad, {sure: .01}); const r = m.r, i = r.info; i.autoReset = false; await new Promise(ok => setTimeout(ok, 400)); const S = []; let ucg = 0, cag = 0; for (let k = 0; k < 6; k++) { i.reset(); const a = performance.now(); kare(.016); r.getContext().readPixels(0, 0, 1, 1, 6408, 5121, new Uint8Array(4)); S.push(performance.now() - a); ucg = i.render.triangles; cag = i.render.calls; } S.sort((a, b) => a - b); return `kurulum ${kur.toFixed(0)} ms, ${(ucg / 1000).toFixed(0)}k üçgen, ${cag} çağrı, kare ${S[2].toFixed(0)} ms`; }, ad));
+console.log(hata.length ? hata.slice(0, 3) : 'temiz'); await kapat();

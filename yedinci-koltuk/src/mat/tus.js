@@ -1,0 +1,57 @@
+// Akıllı imleç: üsten, alt simgeden, paydadan ve kökten ne zaman çıkılacağını yazılan tuştan anlar.
+// "u_10=9+…", "10^14·1,67", "10/2(9+36)" klavyede nasıl yazılıyorsa öyle okunur.
+const SAYI = /^-?[\d.,{}\s]+$/, HARF = /^-?(?:[a-zA-Z]|\\(?:theta|alpha|beta|pi|mu|sigma|lambda))$/, ISLEM = '+-*·×/(', ILISKI = '=<>~≈≤≥';
+const sade = t => t.replace(/\\left|\\right|\\mleft|\\mright/g, '').trim();
+/**
+ * İmleç şu an `dal` dalının sonunda. `k` yazılınca önce dışarı çıkılsın mı?
+ * o: {dal, tur, taban, ic, grup, sablon}; ic dalın içeriği (LaTeX), grup: içerik tek bir kapalı parantez mi
+ */
+export function cikilsin({dal, tur, taban = '', ic, grup, sablon}, k) {
+  ic = sade(ic); if (!ic || /[+\-]$|\\(?:cdot|times|ln|log)$/.test(ic)) return ILISKI.includes(k) && !!ic;
+  if (ILISKI.includes(k) || k === ')') return true;
+  const islem = ISLEM.includes(k), harf = /^[a-zA-Z]$/.test(k), rakam = /^[\d.,]$/.test(k);
+  if (grup) return k !== '^' && k !== '!' && (islem || harf || rakam);
+  if (dal === 'superscript') {
+    if (SAYI.test(ic)) return islem || (harf && !/^(?:.*[\d)]|e|\\exponentialE)$/.test(taban));
+    if (HARF.test(ic)) return '*·×(/'.includes(k);
+    return '*·×('.includes(k);
+  }
+  if (dal === 'subscript') {
+    if (/log/.test(taban)) return SAYI.test(ic) ? !rakam : HARF.test(ic);
+    if (SAYI.test(ic)) return !rakam; if (HARF.test(ic)) return k !== '+' && k !== '-' && !rakam;
+    return !rakam;
+  }
+  if (dal === 'below' && tur === 'genfrac') {
+    if (sablon) return false; if (SAYI.test(ic)) return islem;
+    return '+-*·×/'.includes(k);
+  }
+  if (tur === 'surd') return SAYI.test(ic) && islem;
+  return false;
+}
+/** Tuş basılmadan hemen önce çağrılır. true dönerse tuş burada işlendi */
+export function akilliImlec(m, k, sablon = false) {
+  const md = m._mathfield?.model; if (!md || k.length !== 1 || !m.selectionIsCollapsed) return false;
+  for (let n = 0; n < 8; n++) {
+    const a = md.at(md.position), u = a?.parent; if (!u || !u.parent || u.type === 'leftright' || !a.isLastSibling) break;
+    const dal = a.parentBranch, dizi = u.branch(dal); if (!Array.isArray(dizi)) break; const ic = m.getValue(md.offsetOf(dizi[0]), md.position, 'latex');
+    // taban: üs/alt simge kendi atomundaysa onun, ayrı bir 'subsup' ise soldakinin yazılışı
+    let taban = u.command || u.value || ''; if (u.type === 'subsup' && u.leftSibling) { const s = u.leftSibling; taban = s.type === 'leftright' ? ')' : s.command || s.value || ''; } else if (u.type === 'leftright') taban = ')';
+    const grup = dizi.length === 2 && dizi[1].type === 'leftright' && dizi[1].rightDelim !== '?';
+    if (!cikilsin({dal, tur: u.type, taban, ic, grup, sablon}, k)) break; if (!m.executeCommand('moveAfterParent')) break;
+  }
+  // ln5/ln2: pay yalnız 5 değil, ln5
+  if (k === '/') {
+    let i = md.position, a = md.at(i), n = 0; const kisa = x => /^[\da-zA-Z.,]$/.test(x.value || '') || (x.type === 'group' && x.body?.length === 2 && x.body[1].value === ','); while (a && a.type !== 'first' && n++ < 9 && kisa(a)) a = a.leftSibling;
+    if (a && n > 0 && /^\\(?:ln|log)$/.test(a.command || '')) { const s = md.offsetOf(a.leftSibling); m.selection = {ranges: [[s, i]]}; m.insert('\\frac{#@}{#?}', {selectionMode: 'placeholder', focus: true}); return true; }
+  }
+  return false;
+}
+/** Türkçe Q'da ^ ölü tuştur, "^(" tek parça gelir. İkiye böl: önce üs, sonra kalan. Geri dönüş: dinlemeyi bırak */
+export function oluTus(m, sablon) {
+  const b = () => akilliImlec(m, '^', sablon()), s = e => { const d = e.data || ''; if (d.length < 2 || d[0] !== '^') return; e.stopImmediatePropagation(); e.composedPath()[0].dispatchEvent(new CompositionEvent('compositionend', {data: '^', bubbles: true, composed: true})); for (const c of d.slice(1)) m.executeCommand(['typedText', c, {simulateKeystroke: true}]); };
+  m.addEventListener('compositionstart', b, true); m.addEventListener('compositionend', s, true); return () => { m.removeEventListener('compositionstart', b, true); m.removeEventListener('compositionend', s, true); };
+}
+/** Satır okunmadan önce: elle yazılan kısaltmalar kitaptaki yazılışa çevrilir */
+export const onar = t => t.replace(/\\mathrm\{([a-zA-Z]+)\}/g, '$1').replace(/([uS])(\d+)/g, '$1_{$2}').replace(/([uS])_(\d)(\d+)/g, '$1_{$2$3}').replace(/\\equiv/g, '=')
+  .replace(/(\d)\s*[xX]\s*10(?=\s*\^)/g, '$1\\times10').replace(/\^(\d)(\d+)/g, '^{$1$2}')
+  .replace(/(\d+|[a-z])\s*\\binom\{([^{}]+)\}\{(?:\\placeholder\{[^{}]*\})?\}/g, '\\binom{$1}{$2}').replace(/(\d+)\s*C\s*_?\{?(\d+)\}?/g, '\\binom{$1}{$2}');

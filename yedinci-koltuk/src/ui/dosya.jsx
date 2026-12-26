@@ -14,6 +14,8 @@ import {ses, muzik} from '../ses.js';
 
 /** Kaydırıcı cevabın yanından başlamasın */
 const basYeri = q => { const ad = q.adim || 1, y = o => +(Math.round((q.min + (q.max - q.min) * o) / ad) * ad).toFixed(2); return [.5, .2, .8].map(y).find(v => Math.abs(v - q.d) > 2.5 * q.t) ?? y(.1); };
+/** 50’de, 40’ta, 6’da: sayının okunuşuna göre ek */
+const deEk = n => { const b = n % 10, o = n % 100, e = b ? 'de de te te te da de de da'.split(' ')[b - 1] : o ? 'da de da ta de ta te de da'.split(' ')[o / 10 - 1] : 'de'; return n + '’' + e + ' biri'; };
 const N = 4, bas = a => String(a).split('.')[1]?.length || 0;
 /** Bu oturumun kartları: hiç açılmamışlar önce, sonra zamanı gelenler */
 const secim = (d, kod) => (KONU_KART[kod] || []).filter(id => BY_ID[id]).map((id, i) => ({id, i, due: d.kart[id]?.due ?? 0})).sort((a, b) => a.due - b.due || a.i - b.i).slice(0, N).map(x => x.id);
@@ -22,7 +24,7 @@ export function DosyaEkran({kod}) {
   const s = SEHIR[kod], q = ONSEZI[kod], ad = q?.adim || 1, [asama, setA] = useState(q ? 'sezgi' : 'kart'), [v, setV] = useState(() => q ? basYeri(q) : 0), [kilit, setK] = useState(false), L = useMemo(() => secim(depo.al(), kod), [kod]), [i, setI] = useState(0), R = useRef([]), t0 = useRef(performance.now()), top = (KONU_KART[kod] || []).filter(id => BY_ID[id]).length;
   useEffect(() => { sahneye('kure', {murekkep: KOLTUK[s.koltuk].r, nokta: [.7, .5]}); const A = motor.al('kure'); A.kilitle(true); A.donus = false; A.sec(s.i); A.sehreDon(s.i, 1.3); A.yakin(1.66, 1.9, 'power2.inOut'); kaydir(true, 1.4); muzik.basla(s.koltuk, 0); return () => { A.donus = true; A.kilitle(false); muzik.dur(); say({sn: Math.min(3600, Math.round((performance.now() - t0.current) / 1000))}); hemenKaydet(); }; }, [kod]);
   useEffect(() => { const g = e => { if (e.key === 'Escape') git({ad: 'kure', gelen: kod}); }; addEventListener('keydown', g); return () => removeEventListener('keydown', g); }, [kod]);
-  const bant = <div className="bant"><span><b>Ön dosya {kod}</b></span><span>{s.ad}</span></div>, fark = q ? Math.abs(v - q.d) : 0, yakin = q && fark <= q.t + 1e-9, yaz = x => trSayi(x, bas(ad)) + (q.b ? (q.b[0] === '.' || q.b === '°' ? '' : ' ') + q.b : ''), yuz = x => q.b === '%' ? 'yüzde ' + trSayi(x, bas(ad)) : yaz(x);
+  const bant = <div className="bant"><span><b>Ön dosya {kod}</b></span><span>{s.ad}</span></div>, fark = q ? Math.abs(v - q.d) : 0, yakin = q && fark <= q.t + 1e-9, yaz = x => q.b === 'de biri' ? deEk(x) : trSayi(x, bas(ad)) + (q.b ? (q.b[0] === '.' || q.b === '°' ? '' : ' ') + q.b : ''), yuz = x => q.b === '%' ? 'yüzde ' + trSayi(x, bas(ad)) : yaz(x);
   const kilitle = () => { setK(true); depo.yaz(d => ({dosya: {...d.dosya, [kod]: {...d.dosya?.[kod], tahmin: v}}})); if (yakin) { ses.damga(); ses.dogru(2); sars(.4, .35); } else ses.kagit(); };
   const kartBitti = r => { R.current.push(r); muzik.ekle(); if (i + 1 < L.length) setI(i + 1); else { depo.yaz(d => ({dosya: {...d.dosya, [kod]: {...d.dosya?.[kod], bitti: Date.now()}}})); ses.zafer(); setA('son'); } };
   const sonraki = SEHIRLER.find(x => x.alan === s.alan && ONSEZI[x.kod] && !depo.al().dosya?.[x.kod]?.bitti && x.kod !== kod), acilan = (KONU_KART[kod] || []).filter(id => depo.al().kart[id]).length;
