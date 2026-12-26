@@ -45,10 +45,10 @@ export function akilliImlec(m, k, sablon = false) {
     const grup = dizi.length === 2 && dizi[1].type === 'leftright' && dizi[1].rightDelim !== '?';
     if (!cikilsin({dal, tur: u.type, taban, ic, grup, sablon, pay, nokta: !!m._nokta}, k)) break; if (!m.executeCommand('moveAfterParent')) break;
   }
-  // ln5/ln2: pay yalnız 5 değil, ln5
+  // ln5/ln2: pay yalnız 5 değil, ln5. 5sin60°/7: pay çarpımın tamamı, hesap makinesindeki gibi
   if (k === '/') {
-    let i = md.position, a = md.at(i), n = 0; const kisa = x => /^[\da-zA-Z.,]$/.test(x.value || '') || /^\\(?:theta|pi)$/.test(x.command || '') || (x.type === 'subsup' && /circ|degree/.test(m.getValue(md.offsetOf(x) - 1, md.offsetOf(x), 'latex'))) || (x.type === 'group' && x.body?.length === 2 && x.body[1].value === ','); while (a && a.type !== 'first' && n++ < 9 && kisa(a)) a = a.leftSibling;
-    if (a && n > 0 && /^\\(?:ln|log|sin|cos|tan)$/.test(a.command || '')) { const s = md.offsetOf(a.leftSibling); m.selection = {ranges: [[s, i]]}; m.insert('\\frac{#@}{#?}', {selectionMode: 'placeholder', focus: true}); return true; }
+    let i = md.position, a = md.at(i), n = 0; const kisa = x => /^[\da-zA-Z.,]$/.test(x.value || '') || /^\\(?:theta|pi)$/.test(x.command || '') || (x.type === 'subsup' && (x.branch('superscript') || []).some(q => /circ|degree/.test(q.command || ''))) || (x.type === 'group' && x.body?.length === 2 && x.body[1].value === ','); while (a && a.type !== 'first' && n++ < 9 && kisa(a)) a = a.leftSibling;
+    const fn = x => /^\\(?:ln|log|sin|cos|tan)$/.test(x.command || ''); if (a && n > 0 && fn(a)) { let b = a; while (b.leftSibling && b.leftSibling.type !== 'first' && (kisa(b.leftSibling) || fn(b.leftSibling) || ['surd', 'genfrac', 'leftright', 'subsup'].includes(b.leftSibling.type))) b = b.leftSibling; const s = md.offsetOf(b.leftSibling); m.selection = {ranges: [[s, i]]}; m.insert('\\frac{#@}{#?}', {selectionMode: 'placeholder', focus: true}); return true; }
   }
   return false;
 }

@@ -151,7 +151,7 @@ function tekOku(a, soru, W, H, e0, onceki) {
     const cev = H.s ? S : null, den = [sonIfade, cev].filter(Boolean).map(q => ({t: 'bag', id: 0, c: [q, a], o: ['=']})); const iyi = den.find(q => dene(q, W).d >= 1); b = iyi || (H.s && !kapali(a) && sonIfade ? den[0] : den.at(-1)) || a; ekli = true; if (b.t !== 'bag') return {durum: 'okunmadi', ast: a, tex: tex(a), mesaj: 'Bunu bir eşitlik olarak yaz: neyin neye eşit olduğunu göster.'}; }
   const T = (ekli ? '=' : '') + tex(a), ar = H.tur === 'aralik' ? araliklar(b, H.s) : null, arT = ar && ar.every(x => H.v.some(y => yakinSay(x[0], y[0], H) && yakinSay(x[1], y[1], H))), R = arT ? {d: 2} : ar ? {d: 0} : dene(b, W), d = R.d, yanlis = (mesaj, tur, tx = T) => ({durum: 'yanlis', ast: a, tex: T, mesaj, hata: {tur, tex: tx}});
   if (d === -1) return yanlis(icinde(b, x => x.t === 'ln' || x.t === 'log') ? 'Bu satır hesaplanamıyor: sıfıra bölme ya da negatif sayının logaritması var.' : 'Bu satır hesaplanamıyor: sıfıra bölme ya da negatif sayının karekökü var.', 'islem');
-  const TZ = () => { const P = b.t === 'lis' ? b.c : [b]; for (const t of soru.tuzak || []) for (const p of P) { const c = p.c || [p]; const i = c.findIndex(x => { if (S && hedefMi(x, H, e0)) return false; if (t.s && !c.some(q => q.t === 's' && q.ad === t.s)) return false; if (t.kapali && !kapali(x)) return false; if (t.tex) { const q = t._t ??= oku(t.tex, e0); return !(x.t === 's') && E.every(o => esit(deger(x, o), deger(q, o), 1e-7)); } return esit(deger(x, e0), t.v, 5e-3); }); if (i >= 0) return yanlis(t.m, t.tur || 'tuzak', ekli ? T : isaretle(b, {id: c[i].id})); } return null; };
+  const TZ = () => { const P = b.t === 'lis' ? b.c : [b]; for (const t of soru.tuzak || []) for (const p of P) { const c = p.c || [p]; const i = c.findIndex(x => { if (S && hedefMi(x, H, e0)) return false; if (t.s && !c.some(q => q.t === 's' && q.ad === t.s)) return false; if (t.kapali && !kapali(x)) return false; if (t.tex) { const q = t._t ??= oku(t.tex, e0); return (x.t !== 's' || (q.t === 's' && c.some(z => z !== x && hedefMi(z, H, e0)))) && E.every(o => esit(deger(x, o), deger(q, o), 1e-7)); } return esit(deger(x, e0), t.v, 5e-3); }); if (i >= 0) return yanlis(t.m, t.tur || 'tuzak', ekli ? T : isaretle(b, {id: c[i].id})); } return null; };
   if (d === 0) {
     const tz = TZ(); if (tz) return tz;
     if (R.sabit) return yanlis(hataMetni({tur: 'sabit'}), 'sabit');
@@ -168,7 +168,12 @@ function tekOku(a, soru, W, H, e0, onceki) {
   r.puan = puanla(b, soru, W, son.ok); return r;
 }
 /** Bu sayı küçük paydalı bir kesir mi? Öyleyse cevap da kesir ya da ondalık olmalı; kök, ln, π değil */
-const oranMi = v => { for (let q = 1; q <= 720; q++) if (Math.abs(v * q - Math.round(v * q)) < 1e-9 * Math.max(1, Math.abs(v * q))) return true; return false; };
+const oranMi = v => { for (let q = 1; q <= 720; q++) if (Math.abs(v * q - Math.round(v * q)) < 1e-13 * Math.max(1, Math.abs(v * q))) return true; return false; };
+/** Kapalı bir sayı son hâlinde mi? Benzer terim, sadeleşen kesir ya da kesir içinde kesir kaldıysa söylenecek söz. */
+function bitti(x, e) { const s = a => { while (a.t === 'par' || (a.t === 'top' && a.c.length === 1)) a = a.t === 'par' ? a.a : a.c[0].d; return a; }, eb = (m, n) => n ? eb(n, m % n) : m, kat = a => { a = s(a); if (a.t === 'n') return Math.abs(a.v); if (a.t === 'car') return a.c.reduce((t, c) => { const d = s(c.d); return d.t === 'n' ? t * Math.abs(d.v) : t; }, 1); if (a.t === 'top') return a.c.reduce((g, c) => eb(g, kat(c.d)), 0); return 1; }; x = s(x);
+  if (x.t === 'top') { const v = x.c.map(q => deger(q.d, e)); return v.some((p, i) => v.some((q, j) => j > i && oranMi(p / q))) ? 'Doğru. Bir de benzer terimleri topla.' : ''; }
+  if (x.t === 'kes') { const p = s(x.a), q = s(x.b); if (p.t === 'kes' || q.t === 'kes') return 'Doğru. Bir de sadeleştir.'; if (q.t !== 'n') return ''; const k = kat(p); if (Number.isInteger(k) && Number.isInteger(q.v) && (eb(k, q.v) > 1 || q.v === 1)) return 'Doğru. Bir de sadeleştir.'; }
+  return ''; }
 const TAMI = 'Tam değer isteniyor: π’yi, kökü ya da ln’yi olduğu gibi bırak.';
 function sonMu(b, H, W, ekli, e0, onceki) {
   const E = W[0].E;
@@ -183,7 +188,7 @@ function sonMu(b, H, W, ekli, e0, onceki) {
   const i = b.c.findIndex(x => hedefMi(x, H, e0)); const x = i >= 0 ? b.c.find((q, j) => j !== i && K(q)) : ekli && K(b.c[1]) ? b.c[1] : null; if (!x) return {};
   const v = deger(x, e0); if (H.tur === 'bilim') { const bl = bilimsel(x); if (!bl) return {ok: false, m: 'Değer doğru. Şimdi a × 10ᵏ biçiminde yaz.'}; if (!(Math.abs(bl.m) >= 1 && Math.abs(bl.m) < 10)) return {ok: false, m: 'Doğru sayı, yanlış kıyafet: a, 1 ile 10 arasında olmalı.'}; if (esit(v, H.v)) return {ok: true}; if (bl.h.replace('.', '').length < 3) return {ok: false, m: 'Doğru yoldasın ama 3 anlamlı basamak gerekiyor.'}; return {ok: Math.abs(v - H.v) <= .5001 * 10 ** (Math.floor(Math.log10(Math.abs(H.v))) - 2)}; }
   const ks = x.t === 'top' && x.c.length === 1 ? x.c[0].d : x; if (ks.t === 'kes' && (esit(v, H.v) || sifira(v, H.v)) && H.tur === 'tam') { const o = t => Math.abs(Math.round(deger(t))), eb = (m, n) => n ? eb(n, m % n) : m; if (basit(ks) && (eb(o(ks.a), o(ks.b)) > 1 || o(ks.b) === 1)) return {ok: false, m: 'Doğru. Bir de sadeleştir.'}; }
-  if (esit(v, H.v) || sifira(v, H.v)) return {ok: true}; if (H.tur === 'tam') return {ok: false, m: noktaVar(x) && Math.abs(v - H.v) < .006 * Math.abs(H.v) ? TAMI : ''};
+  if (esit(v, H.v) || sifira(v, H.v)) { const m = H.tur === 'tam' && !basit(x) ? bitti(x, e0) : ''; return m ? {ok: false, m} : {ok: true}; } if (H.tur === 'tam') return {ok: false, m: noktaVar(x) && Math.abs(v - H.v) < .006 * Math.abs(H.v) ? TAMI : ''};
   const g = Math.abs(v - H.v), bas = H.tur === '2ob' ? .0051 : .5001 * 10 ** (Math.floor(Math.log10(Math.abs(H.v))) - 2); if (g <= bas) return {ok: true}; return {ok: false, m: H.tur === '2ob' ? 'Para iki ondalıkla yazılır.' : 'Doğru yoldasın ama 3 anlamlı basamak gerekiyor.'};
 }
 function puanla(b, soru, W, son) {
