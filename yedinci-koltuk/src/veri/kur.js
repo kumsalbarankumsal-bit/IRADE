@@ -55,3 +55,21 @@ export const birik = P => { const n = P.length, d = P.slice(1).map((q, i) => (q[
 /** Listeyi aynı zarla karıştır */
 export const karistir = (r, l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const tablo = (...satir) => ({tur: 'tablo', satir: satir.map(l => l.map(v => typeof v === 'number' ? N(v) : v))});
+/* ---------- kalkülüs: çok terimli bir katsayı listesidir, [3,-2,5] → 3x²−2x+5 ---------- */
+const terim = (k, f) => { const n = k.length - 1; let s = ''; k.forEach((v, i) => { if (!v) return; const q = f(Math.abs(v), n - i); if (q != null) s += (v < 0 ? '-' : s ? '+' : '') + q; }); return s || '0'; }, kuv = (x, u) => u === 0 ? '' : u === 1 ? x : `${x}^{${u}}`;
+export const X5 = [.7, 1.9, 2.6], pf = k => x => k.reduce((s, v) => s * x + v, 0), tu = k => k.length < 2 ? [0] : k.slice(0, -1).map((v, i) => v * (k.length - 1 - i));
+/** f, f′, f″ dünyası; fo1 tek noktada */
+export const fo = (k, ek = {}, xs = X5, ad = 'f') => xs.map(x => ({x, [ad]: pf(k), [ad + "'"]: pf(tu(k)), [ad + "''"]: pf(tu(tu(k))), ...ek})), fo1 = (k, x, ek, ad) => fo(k, ek, [x], ad)[0];
+/** Türevin ara satırı: 3·2x²−2·5x+4 · yerine koyma: 3·(−2)²−4·(−2)+1 */
+export const tuT = (k, x = 'x') => terim(k, (b, u) => !u ? null : u === 1 ? N(b) : `${u}${b === 1 ? '' : '\\cdot' + N(b)}${kuv(x, u - 1)}`);
+export const koyT = (k, a) => terim(k, (b, u) => !u ? N(b) : a === 0 ? null : (b === 1 ? '' : N(b) + '\\cdot') + par(a) + (u > 1 ? `^{${u}}` : ''));
+/** Ters türev: sade yazımı, ara satırı, fonksiyonu, sınır koyulmuş hâli ve a’dan b’ye değeri [pay, payda] */
+/** Kesirliyse büyük parantez, değilse düz: f'(1) · f'(π/4) */
+export const pr = t => t.includes('\\frac') ? `\\left(${t}\\right)` : `(${t})`;
+/** Hesaptan gelen değer: tam çıktıysa =, çıkmadıysa ≈ ve 3 anlamlı basamak */
+export const yak = (ad, v) => Math.abs(v - Math.round(v)) < 1e-9 ? `${ad}=${eksi(Math.round(v))}` : `${ad}\\approx${uc(v)}`;
+export const teT = (k, x = 'x') => terim(k, (b, u) => { const q = ks(b, u + 1); return (q === '1' ? '' : q) + kuv(x, u + 1); });
+export const teA = (k, x = 'x') => terim(k, (b, u) => !u ? (b === 1 ? '' : N(b)) + x : `\\frac{${b === 1 ? '' : N(b)}${x}^{${u + 1}}}{${u + 1}}`);
+export const teF = k => x => k.reduce((s, v, i) => s + v * x ** (k.length - i) / (k.length - i), 0);
+export const teK = (k, a) => a === 0 ? '0' : terim(k, (b, u) => { const q = ks(b, u + 1); return (q === '1' ? '' : q + '\\cdot') + par(a) + (u ? `^{${u + 1}}` : ''); });
+export const teD = (k, a, b) => { const L = [1, 1, 2, 6, 12, 60][k.length]; return [Math.round(k.reduce((s, v, i) => { const u = k.length - i; return s + v * (b ** u - a ** u) * (L / u); }, 0)), L]; };
