@@ -5,8 +5,10 @@ import {ayir, nokta} from '../veri/sorular.js';
 const bel = new Map();
 export function texHtml(t, d = false) { const k = (d ? 'D' : 'I') + t; if (bel.has(k)) return bel.get(k); let h; try { h = katex.renderToString(t, {displayMode: d, throwOnError: false, strict: 'ignore', output: 'html', trust: c => ['\\htmlClass', '\\htmlData'].includes(c.command)}); } catch { h = t; } if (bel.size > 5000) bel.clear(); bel.set(k, h); return h; }
 export const Tex = memo(function Tex({t, d = false, en = false, className = ''}) { return <span className={'tx ' + className} dangerouslySetInnerHTML={{__html: texHtml(en ? nokta(t) : t, d)}} />; });
+/** $…$ dışında kalan sayı: 0{,}3 → 0,3 (İngilizcede 0.3), 1\,500 → 1 500 */
+export const duzYazi = (p, en) => p.includes('{') || p.includes('\\') ? p.replace(/\{,\}/g, en ? '.' : ',').replace(/\\,/g, '\u202f') : p;
 /** $…$ içeren metin. Matematiğe yapışık ekler ("$d$’yi") satır sonunda ayrılmaz. */
-export const Metin = memo(function Metin({t, en = false, className = ''}) { const p = ayir(t), o = [];
+export const Metin = memo(function Metin({t, en = false, className = ''}) { const p = ayir(t).map((x, i) => i % 2 ? x : duzYazi(x, en)), o = [];
   for (let i = 0; i < p.length; i++) { if (i % 2 === 0) { o.push(<Fragment key={i}>{p[i]}</Fragment>); continue; } const son = (p[i + 1] || '').match(/^[^\s]{1,6}/); if (son && p[i].length < 26) { p[i + 1] = p[i + 1].slice(son[0].length); o.push(<span key={i} className="nb"><Tex t={p[i]} en={en} />{son[0]}</span>); } else o.push(<Tex key={i} t={p[i]} en={en} />); }
   return <span className={className}>{o}</span>; });
 /** Yaprak parçalar: metni ve yeri belli her glif öbeği */

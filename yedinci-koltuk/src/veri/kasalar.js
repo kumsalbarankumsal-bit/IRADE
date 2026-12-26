@@ -1,7 +1,8 @@
 // İkinci, üçüncü, dördüncü ve beşinci sezonun kasaları. Her biri 12 puanlık, beş parçalı bir Section B sorusu.
 import {rng} from '../formup/lib/util.js';
 import {tuzakGecer} from './sorular.js';
-import {tam, sec, M, A, c, eksi, art, cok, ebob, ks, fE, tersE} from './kur.js';
+import {tam, sec, N, uc, M, A, c, eksi, art, cok, ebob, ks, fE, tersE, binE, norE, tabE, tablo} from './kur.js';
+import {binomcdf, normTers} from '../mat/dagilim.js';
 const son = A('son', 'sonuç');
 const bagla = (P, V) => P.map((p, i) => ({...p, konu: V[i], tuzak: (p.tuzak || []).filter(t => tuzakGecer(t, p))}));
 
@@ -62,4 +63,30 @@ function kasa3(tohum) {
 }
 export const KASA3 = {halka: [['Göster ki', 'kosinüs kuralı'], ['Avlu', 'tam değerler'], ['Havuz', 'radyan'], ['İki kat açı', 'özdeşlikler'], ['Gelgit', 'trigonometrik denklem']], vize: V3, soru: kasa3,
   giris: 'Gece yarısı. Bay Yuvarlak’ın üçüncü kasası, su çekilince görünen bir kapının ardında.', kapi: 'Sekiz şehirden çalınan bütün derece halkaları burada.', mektup: 'Halkaların yerinde, makinen doğru ayarda. Bu kez ölçerek geldin, stajyer. Nightingale’in koğuşunda sayıların nabzı var. B. Y.', eksik: 'Son iki halka iki kat açı ile trigonometrik denklem istiyor.', yolcu: 'Halkaları yolcula', yer: 'Venedik, kasa'};
-export const KASA4 = null, KASA5 = null;
+/* ---------- 4: paydalar ---------- */
+const V4 = ['4.7', '4.7', '4.8', '4.11', '4.12'];
+function kasa4(tohum) {
+  const r = rng(tohum), [w, T] = sec(r, [[[10, 5, 4, 1], 20], [[12, 8, 4, 1], 25], [[22, 10, 6, 2], 40], [[30, 12, 6, 2], 50], [[9, 6, 4, 1], 20], [[13, 7, 4, 1], 25], [[24, 10, 5, 1], 40], [[27, 14, 8, 1], 50]]), x = [0, sec(r, [2, 3, 4, 5]), sec(r, [8, 10, 12]), sec(r, [20, 25, 30, 40, 50])], k = 1 / T, p = w.map(v => v / T), o = x.reduce((a, v, i) => a + v * w[i], 0), kT = v => v === 1 ? 'k' : `${v}k`, B = tabE(x, p, {k});
+  let n, m, q, y; const g = +(1 - p[0]).toFixed(4); do { n = tam(r, 8, 15); m = Math.max(2, Math.round(n * g) + tam(r, -1, 2)); y = 1 - binomcdf(n, g, m - 1); } while (y < .06 || y > .94); const C = w[1] + w[2] + w[3], mu = 5 * tam(r, 8, 24), d = tam(r, 2, 9) / 2, al = sec(r, [2, 3, 4, 6, 8, 10]), z = normTers(1 - al / 100), s = d / z, a = mu + d, Y = binE(n, g), M4 = norE(mu, s, {z});
+  return {tohum, hm: true, konu: '4.7', puanTop: 12, giris: {
+    en: `A wheel in a casino is spun once. The table shows the probability distribution of the prize, $X$ francs, where $k$ is a constant.`, tr: `Bir gazinodaki çark bir kez döndürülüyor. Tablo, frank cinsinden ödülün, $X$, olasılık dağılımını gösteriyor; $k$ bir sabit.`},
+    sekil: tablo(['x', ...x], ['P(X=x)', ...w.map(kT)]), parca: bagla([
+    {en: `Show that $k=${N(k)}$.`, tr: `$k=${N(k)}$ olduğunu göster.`, bil: B, harfler: 'k', hedef: {s: 'k', v: k, tur: 'tam', goster: true}, puan: [M('yol', 'toplamı 1’e eşitlemek'), A('son', 'verilen sonuca varmak')],
+      ipucu: ['“Show that”: sonuç belli, puan yolda. Dört olasılığın toplamı kaç olmalı?', `$${w.map(kT).join('+')}=1$`, `$${T}k=1$`], tuzak: [{v: T, m: 'Ters çevir: k = 1 ÷ toplam.', tur: 'kesir'}],
+      cozum: [c(`${w.map(kT).join('+')}=1`, 'Olasılıkların toplamı 1.'), c(`${T}k=1`, 'Benzer terimler.'), c(`k=${N(k)}`, 'İstenen sonuç.')]},
+    {en: 'Find $\\mathrm{E}(X)$.', tr: '$\\mathrm{E}(X)$’i bul.', bil: B, verilen: [`k=${N(k)}`], harfler: 'E(X), k', hedef: {s: 'E(X)', v: o / T, tur: 'tam'}, puan: [M('yol', 'değer çarpı olasılık'), son],
+      ipucu: ['Ağırlıklı ortalama.', `$${x.map((v, i) => `${v}\\cdot ${kT(w[i])}`).join('+')}$`, `Toplam ${o}k; k yerine ${N(k)}.`], tuzak: [{v: x.reduce((u, v) => u + v, 0) / 4, m: 'Düz ortalama aldın. Büyük ödül çok daha seyrek.', tur: 'formul'}, {v: o, m: 'k’yi yerine koymayı unutmuşsun.', tur: 'formul'}],
+      cozum: [c(`E(X)=${x.slice(1).map((v, i) => `${v}\\cdot${N(p[i + 1])}`).join('+')}`, 'Ödülsüz dönüş toplama bir şey katmaz.'), c(`E(X)=${N(o / T)}`, 'Dönüş başına ortalama ödül, frank.')]},
+    {en: `The wheel is spun ${n} times. $Y$ is the number of spins that win a prize. Find $\\mathrm{P}(Y\\ge${m})$. Give your answer correct to three significant figures.`, tr: `Çark ${n} kez döndürülüyor. $Y$, ödül kazandıran dönüşlerin sayısı. $\\mathrm{P}(Y\\ge${m})$’yi bul. Cevabını 3 anlamlı basamakla ver.`, bil: Y, dagilim: {ad: 'B', p: [n, g], x: 'Y', tex: `${n},\\ ${N(g)}`}, harfler: `P(Y\\ge${m}), P(Y\\le${m - 1}), n, p`, hedef: {s: `P(Y≥${m})`, v: y, tur: '3ab'}, puan: [M('dagilim', 'binom dağılımı'), M('yol', 'tümleyen'), son],
+      ipucu: [`Bir dönüşte ödül kazanma olasılığı: $1-${N(p[0])}=${N(g)}$. Dönüş sayısı sabit.`, `$Y\\sim\\mathrm{B}(${n},\\ ${N(g)})$. Makine soldan toplar.`, `1 − binomcdf(${n}, ${g}, ${m - 1})`], tuzak: [{v: 1 - binomcdf(n, g, m), m: `${m} de sayılmalı: ${m - 1}’e kadar olanı çıkar.`, tur: 'sinir'}, {v: 1 - y, m: 'Bu, daha az olması. 1’den çıkar.', tur: 'ters'}, {v: 1 - binomcdf(n, p[0], m - 1), m: 'Ödülsüz dönüşün olasılığını kullanmışsın.', tur: 'ters'}],
+      cozum: [c(`Y\\sim B(${n},\\ ${N(g)})`, 'Sabit sayıda dönüş, iki sonuç, bağımsız.'), c(`P(Y\\ge${m})=1-P(Y\\le${m - 1})`, 'Tümleyen.'), c(`P(Y\\ge${m})\\approx${uc(y)}`, `1 − binomcdf(${n}, ${g}, ${m - 1})`)]},
+    {en: `Given that a spin wins a prize, find the probability that the prize is ${x[3]} francs. Give the exact value.`, tr: `Bir dönüşün ödül kazandırdığı bilindiğine göre, ödülün ${x[3]} frank olma olasılığını bul. Tam değerini ver.`, bil: B, verilen: [`k=${N(k)}`], harfler: `P(X=${x[3]}\\mid X>0), P(X=${x[3]}), P(X>0), k`, hedef: {s: `P(X=${x[3]}|X>0)`, v: w[3] / C, tur: 'tam'}, puan: [M('yol', 'koşullu olasılık'), son],
+      ipucu: ['“Given that”: payda artık bütün dönüşler değil, kazandıranlar.', `Kazandıranların olasılığı $${kT(C)}$.`, `$\\frac{${kT(w[3])}}{${kT(C)}}$`], tuzak: [{v: p[3], m: 'Payda daralmalı: ödül kazandığını zaten biliyoruz.', tur: 'payda'}, {v: p[3] * g, m: 'Böl, çarpma.', tur: 'islem'}],
+      cozum: [c(`P(X=${x[3]}\\mid X>0)=\\frac{${N(p[3])}}{${N(g)}}`, 'Kesişim bölü bilinen.'), c(`P(X=${x[3]}\\mid X>0)=${ks(w[3], C)}`, 'Tam değer: kesir.')]},
+    {en: `The mass, $M$ grams, of the ball used with the wheel is normally distributed with mean ${mu}. The heaviest ${al}% of the balls have a mass greater than ${N(a)} grams. Find the standard deviation, $\\sigma$. Give your answer correct to three significant figures.`, tr: `Çarkta kullanılan bilyelerin kütlesi, $M$ gram, normal dağılıyor; ortalaması ${mu}. En ağır yüzde ${al} dilimin kütlesi ${N(a)} gramdan fazla. Standart sapmayı, $\\sigma$, bul. Cevabını 3 anlamlı basamakla ver.`, bil: M4, harfler: `σ, z, P(M>${N(a)}), P(Z<z)`, hedef: {s: 'σ', v: s, tur: '3ab'}, puan: [M({v: z, t: 4e-3}, 'z değeri'), M('yol', 'standartlaştırmak'), son],
+      ipucu: [`Önce alandan z’ye. Sağda ${N(al / 100)} varsa solda ${N(1 - al / 100)} vardır.`, `invNorm(${+(1 - al / 100).toFixed(2)}, 0, 1) = ${N(+z.toFixed(4))}`, `$\\frac{${N(a)}-${mu}}{\\sigma}=${N(+z.toFixed(4))}$`], tuzak: [{v: d * z, m: 'Çarpmışsın. σ = uzaklık ÷ z.', tur: 'ters'}, {v: -s, m: 'σ eksi olamaz: soldaki alanı kullan.', tur: 'isaret'}],
+      cozum: [c(`z\\approx${uc(z, 5)}`, `invNorm(${+(1 - al / 100).toFixed(2)}, 0, 1)`), c(`\\frac{${N(a)}-${mu}}{\\sigma}=${uc(z, 5)}`, 'Standartlaştırma.'), c(`\\sigma=\\frac{${N(d)}}{${uc(z, 5)}}`, 'σ yalnız kaldı.'), c(`\\sigma\\approx${uc(s)}`, 'Gram.')]}], V4)};
+}
+export const KASA4 = {halka: [['Göster ki', 'toplam 1'], ['Çark', 'beklenen değer'], ['Üst üste dönüşler', 'binom'], ['Bilindiğine göre', 'koşullu olasılık'], ['Bilye', 'ters normal']], vize: V4, soru: kasa4,
+  giris: 'Gece yarısı. Bay Yuvarlak’ın dördüncü kasası, gazinonun altında; kapısında bir çark dönüyor.', kapi: 'On iki şehirden çalınan bütün paydalar burada.', mektup: 'Paydaların yerinde. Artık biri sana yüzde söyleyince “neyin yüzdesi?” diyorsun, stajyer. Leibniz’in masasında ise küçücük bir işaret eksik. B. Y.', eksik: 'Son iki halka koşullu olasılık ile ters normal istiyor.', yolcu: 'Paydaları yolcula', yer: 'Monte Carlo, kasa'};
+export const KASA5 = null;
