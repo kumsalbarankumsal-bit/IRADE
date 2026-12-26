@@ -1,0 +1,25 @@
+// Apia, 2011: adanın silueti bir f(x). Tarih çizgisinin öbür yanına geçince grafik aynı kaldı, yalnızca kaydı.
+import {THREE, sahneKur, kume, deniz, birlestir} from '../yapi.js';
+import {Duzlem, Egri, rakam} from '../cizim.js';
+import {palmiye, govde} from '../esya.js';
+import gsap from 'gsap';
+const PAL = {m: '#ffe6d6', m2: '#4f8fa8', z: '#06141f', v: '#ffd76a', l: '#ffd9a8', sis: '#1f4a5e', gok1: '#2c6076', gok2: '#071824', gokm: '#fff0dc', k: '#fff5ea'};
+export default function () {
+  const s = sahneKur({pal: PAL, p: [-1, 3.8, 20], b: [0, 2.3, 0], fov: 32, par: .5, gunes: [-.85, .16, -.5], gok: {bulut: 1.5, isin: .5}, sisY: 24, sisU: .018}), {m} = s;
+  const su = deniz(s, {w: 150, d: 80, n: 170, dalga: .13, o: {m: '#ffe0cc', m2: '#2f6a80', z: '#040e16', ton: .5, par: 1.2}}); su.position.set(0, -.18, -6); s.sahne.add(su);
+  const f0 = x => 3 * Math.exp(-(x * x) / (x < 0 ? 3.2 : .7));
+  // Ada: siluet kalınlık kazanıyor
+  const NX = 150, NZ = 26, ag1 = new THREE.PlaneGeometry(1, 1, NX, NZ), ada = new THREE.Mesh(ag1, m({yon: [.05, 1, .05], px: 4, titre: .05, ton: .85, m: '#d8f0c0', m2: '#2f7a62', z: '#04150f', ek: 'void ek(vec3 n,inout float isik,inout float glow,inout vec3 a,inout vec3 b){float k=1.-smoothstep(.05,.34,abs(vP.y));a=mix(a,vec3(1.,.90,.72),k);isik=mix(isik,.75,k*.7);}'})); ada.frustumCulled = false; s.sahne.add(ada);
+  const pal = kume(palmiye(1.0), m({px: 2.6, cift: true, ton: .8, m: '#e0f5c0', m2: '#2f6a4c', z: '#04140d'}), 12), tkn = kume(birlestir([[govde(.1, .1)], [govde(.05, .06), [0, .02, .36]], [new THREE.BoxGeometry(.03, .02, .4), [.2, .1, .18]], [new THREE.BoxGeometry(.03, .02, .4), [-.2, .1, .18]]]), m({yuz: true, px: 2.4, ton: .8}), 5); s.sahne.add(pal, tkn);
+  const G = new Duzlem(s, {x: [-7, 7], y: [-4, 7], en: 14, boy: 11 * .82, r: '#fff5ea', izgara: .14, yz: .34}); G.kok.position.set(0, 0, 1.6); const by = .82;
+  const eg = G.egri({r: '#ffd76a', kal: 6, n: 360}), hy = G.egri({r: '#ffffff', kal: 4, kes: 34, g: .7, n: 360}), hd = G.egri({r: '#ff9fb8', kal: 5, kes: 40, g: 0, n: 360}), n0 = G.nokta({r: '#ffffff', boy: .1}), n1 = G.nokta({r: '#ff9a5c', boy: .13}), ok = new Egri(40, {r: '#ff9a5c', kal: 4, kes: 12, akis: .8}), et = G.etiket('', {r: '#ffd9b0', boy: .54, w: 900}), ciz = new Egri(60, {r: '#ff8f9f', kal: 5, kes: 20, g: 0}); G.kok.add(ok, ciz);
+  const gun = [rakam('', {boy: 1.5, r: '#fff5ea', w: 760, h: 200, font: '600 132px "Bodoni Moda Variable",serif', zemin: .5}), rakam('', {boy: 1.5, r: '#fff5ea', w: 760, h: 200, font: '600 132px "Bodoni Moda Variable",serif', zemin: .5})]; gun[0].position.set(-4.4, 5.1, -.5); gun[1].position.set(4.4, 5.1, -.5); s.sahne.add(...gun);
+  const D = {a: 0, b: 0, p: 1, q: 1, hy: 1, hd: 0, ha: 0, hb: 0, hp: 1, hq: 1, nk: 1, ciz: 0, sol: '', sag: '', yol: 1}, ts = v => String(+v.toFixed(1)).replace('.', ',').replace('-', '−');
+  function yaz() { const g = x => D.p * f0(D.q * (x - D.a)) + D.b, h = x => D.hp * f0(D.hq * (x - D.ha)) + D.hb; eg.fn(g, -7, 7, .04); eg.yol = D.yol; hy.guc = D.hy * .7; hy.fn(f0, -7, 7); hd.guc = D.hd; hd.fn(h, -7, 7, .04);
+    const px = D.a, py = D.p * 3 + D.b, v = D.nk > .5; n0.goster(v); n1.goster(v); ok.visible = v && Math.hypot(px, py - 3) > .1; et.visible = v; n0.koy(0, 3); n1.koy(px, py); ok.duz(G.p(0, 3, .04), G.p(px, py, .04)); et.koy(Math.max(-5, Math.min(5, px)), py + (D.p < 0 ? -.8 : .8), `(${ts(px)}; ${ts(py)})`); ciz.guc = D.ciz; ciz.duz(G.p(0, -4, .05), G.p(0, 7, .05)); gun[0].yaz(D.sol); gun[1].yaz(D.sag); gun[0].visible = !!D.sol && D.ciz > .02; gun[1].visible = !!D.sag && D.ciz > .02;
+    const P = ag1.attributes.position, w = 14; for (let j = 0, i = 0; j <= NZ; j++) for (let k = 0; k <= NX; k++, i++) { const x = -7 + w * k / NX, u = j / NZ * 2 - 1, y = g(x) * by, kn = Math.sqrt(Math.max(0, 1 - u * u)); P.setXYZ(i, x, y > .02 ? y * kn * (1 - .16 * Math.sin(x * 5 + u * 7) * (1 - kn)) - .1 : Math.max(-.5, y * .2 - .3), 1.35 - u * (1.4 + Math.max(0, y) * .7) - 1.4); } P.needsUpdate = true; ag1.computeVertexNormals(); }
+  const K = {genel: {p: [-.3, 3.9, 21.4], b: [.7, 2.3, 0], fov: 32}, deniz: {p: [-9, .9, 10.5], b: [0, 2, -1], fov: 40}, yuksek: {p: [4, 8.6, 16], b: [0, 1.6, 0], fov: 34}, duz: {p: [0, 2.6, 21], b: [0, 1.7, 0], fov: 32}};
+  s.lamba[0].set(0, 4, 3, 1.8);
+  s.api = {D, f: f0, ayar(o) { Object.assign(D, o); yaz(); }, git(o, sure = 1.8, ease = 'power2.inOut') { return gsap.to(D, {...o, duration: sure, ease, overwrite: 'auto', onUpdate: yaz}); }, bak(ad, sure = 2.4) { return s.rig.git(K[ad], sure); }};
+  s.guncel = (dt, t) => { const g = x => D.p * f0(D.q * (x - D.a)) + D.b; pal.hepsi(i => { const x = D.a + (i - 5.5) * .42 * -Math.sign(D.q || 1) - .5 * Math.sign(D.q || 1), y = g(x) * by; return y > .25 && D.p > 0 ? {p: [x, y * .8 - .12, .55 + (i % 3) * .2], r: [0, i, .05 * Math.sin(t * 1.4 + i)], o: .5 + (i % 4) * .1} : {p: [0, -40, 0], o: 1e-4}; }); tkn.hepsi(i => ({p: [((i * 7.1 + t * .35) % 30) - 15, -.16 + .06 * Math.sin(t * 1.2 + i), 4 + i * 1.1], r: [0, 0, .03 * Math.sin(t + i)], o: .7})); }; yaz(); return s;
+}

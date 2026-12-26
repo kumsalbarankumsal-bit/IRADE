@@ -1,11 +1,9 @@
 // Sınav tarzı üreteçler (AA SL 1.1–1.9). Sayılar her seferinde değişir; metinler özgündür.
 // Metinde $…$ matematik. Ondalıklar {,} ile yazılır, İngilizce metinde noktaya çevrilir.
-import {komb, sayiTex, bilimTex} from '../mat/ifade.js';
-export const tam = (r, a, b) => a + Math.floor(r() * (b - a + 1)), sec = (r, l) => l[Math.floor(r() * l.length)];
-export const N = (v, b) => sayiTex(b == null ? String(+(+v).toFixed(10)) : (+v).toFixed(b));
-export const uc = (v, n = 3) => { const a = Math.abs(v); if (!a) return '0'; const k = Math.floor(Math.log10(a)); return k >= n - 1 ? sayiTex(String(Math.round(v / 10 ** (k - n + 1)) * 10 ** (k - n + 1))) : sayiTex(v.toFixed(Math.min(12, n - 1 - k))); };
-const M = (k, ad) => ({tur: 'M1', k, ad}), A = (k, ad) => ({tur: 'A1', k, ad}), c = (t, n) => ({t, n}), U = (n) => `u_{${n}}`, SS = n => `S_{${n}}`;
-const eksi = v => v < 0 ? `-${N(-v)}` : N(v), art = v => v < 0 ? `-${N(-v)}` : `+${N(v)}`, par = v => v < 0 ? `(${eksi(v)})` : N(v);
+import {komb, sayiTex, bilimTex, oku, deger} from '../mat/ifade.js'; import {dunya} from '../mat/denetim.js';
+import {tam, sec, N, uc, M, A, c, eksi, art, par} from './kur.js'; export {tam, sec, N, uc};
+import {SORU2} from './soru2.js'; import {SORU3} from './soru3.js'; import {SORU4} from './soru4.js'; import {SORU5} from './soru5.js';
+const U = (n) => `u_{${n}}`, SS = n => `S_{${n}}`;
 const L = []; const S = (konu, id, hm, zorluk, uret) => L.push({konu, id: konu + id, hm, zorluk, uret});
 
 /* ---------- 1.1 bilimsel gösterim ---------- */
@@ -175,10 +173,14 @@ S('1.9', 'd', true, 3, r => { const n = tam(r, 5, 9), a = tam(r, 2, 5), K = komb
   return {parca: [{en: `In the expansion of $(1+ax)^{${n}}$, the coefficient of $x^2$ is $${K}$. Given that $a>0$, find the value of $a$.`, tr: `$(1+ax)^{${n}}$ açılımında $x^2$'nin katsayısı $${K}$. $a>0$ olduğuna göre $a$'yı bul.`, bil: {a}, harfler: 'a', hedef: {s: 'a', v: a, tur: 'tam'}, puan: [M('yol', 'katsayıyı yazmak'), A({v: a * a, s: 'a'}, 'a²'), A('son', 'a')], ipucu: ['x² teriminin katsayısını a ile yaz.', `$\\binom{${n}}{2}a^2=${K}$`, `$a^2=${a * a}$ ve a artı.`], tuzak: [{v: -a, m: 'a’nın artı olduğu verildi.', tur: 'isaret'}, {v: a * a, s: 'a', m: 'Bu a². Bir adım kaldı.', tur: 'us'}],
     cozum: [c(`\\binom{${n}}{2}a^2=${K}`, 'İki parantezden ax seçiliyor.'), c(`${komb(n, 2)}a^2=${K}`, 'Seçim sayısı.'), c(`a^2=${a * a}`, 'Bölme.'), c(`a=${a}`, 'Artı olan kök.')]}]}; });
 
+L.push(...SORU2, ...SORU3, ...SORU4, ...SORU5);
 export const SORULAR = L; export const SORU = Object.fromEntries(L.map(s => [s.id, s]));
 /** Metni $…$ sınırlarından böler; \\$ dolar işaretidir */
 export const ayir = t => String(t ?? '').split(/(?<!\\)\$/);
 export const nokta = t => String(t).replace(/\{,\}/g, '.');
 /** Tohumlu soru: aynı tohum aynı soruyu verir (VAR Odası bir hatayı aynen geri getirebilsin) */
 export const zarKur = t => () => { t |= 0; t = t + 0x6D2B79F5 | 0; let r = Math.imul(t ^ t >>> 15, 1 | t); r = r + Math.imul(r ^ r >>> 7, 61 | r) ^ r; return ((r ^ r >>> 14) >>> 0) / 4294967296; };
-export function soruUret(id, tohum) { const S = SORU[id]; if (!S) return null; const q = S.uret(zarKur(tohum)); for (const p of q.parca) if (p.tuzak) p.tuzak = p.tuzak.filter(t => Number.isFinite(t.v) && Math.abs(t.v - p.hedef.v) > 1e-9 * Math.abs(p.hedef.v || 1)); return {...q, id, tohum, konu: S.konu, hm: S.hm, zorluk: S.zorluk, puanTop: q.parca.reduce((a, p) => a + p.puan.length, 0)}; }
+const yakin = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1e-9, Math.abs(b || 1));
+/** Tuzak, o sayılarda doğru cevapla çakışıyorsa atılır */
+export const tuzakGecer = (t, p) => { const H = p.hedef; if (t.tex) { const E = dunya(p)[0].E, a = oku(t.tex, E[0]), b = H.tex ? oku(H.tex, E[0]) : null; const x = E.map(e => deger(a, e)); if (x.some(v => !Number.isFinite(v))) return false; return b ? E.some((e, i) => !yakin(x[i], deger(b, e))) : typeof H.v === 'number' ? !yakin(x[0], H.v) : true; } if (!Number.isFinite(t.v)) return false; if (t.s && t.s !== H.s) return true; if (Array.isArray(H.v)) return !H.v.flat().some(v => typeof v === 'number' && yakin(t.v, v)); return typeof H.v !== 'number' || !yakin(t.v, H.v); };
+export function soruUret(id, tohum) { const S = SORU[id]; if (!S) return null; const q = S.uret(zarKur(tohum)); for (const p of q.parca) if (p.tuzak) p.tuzak = p.tuzak.filter(t => tuzakGecer(t, p)); return {...q, id, tohum, konu: S.konu, hm: S.hm, zorluk: S.zorluk, puanTop: q.parca.reduce((a, p) => a + p.puan.length, 0)}; }

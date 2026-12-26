@@ -4,13 +4,13 @@ const SAYI = /^-?(?:[\d.,{}\s]+|\\pi|\\infty)$/, HARF = /^-?(?:[a-zA-Z]|\\(?:the
 const sade = t => t.replace(/\\left|\\right|\\mleft|\\mright/g, '').trim();
 /**
  * İmleç şu an `dal` dalının sonunda. `k` yazılınca önce dışarı çıkılsın mı?
- * o: {dal, tur, taban, ic, grup, sablon, pay}; ic dalın içeriği (LaTeX), grup: içerik tek bir kapalı parantez mi, pay: kesrin payı
+ * o: {dal, tur, taban, ic, grup, sablon, pay, nokta}; ic dalın içeriği (LaTeX), grup: içerik tek bir kapalı parantez mi, pay: kesrin payı, nokta: cevap bir nokta (virgül ayraçtır)
  */
-export function cikilsin({dal, tur, taban = '', ic, grup, sablon, pay = ''}, k) {
+export function cikilsin({dal, tur, taban = '', ic, grup, sablon, pay = '', nokta = false}, k) {
   ic = sade(ic); if (!ic || /[+\-]$|\\(?:cdot|times|ln|log)$/.test(ic)) return ILISKI.includes(k) && !!ic;
   if (ILISKI.includes(k) || k === ')' || k === ']') return true;
   const islem = ISLEM.includes(k), harf = /^[a-zA-Z]$/.test(k), rakam = /^[\d.,]$/.test(k);
-  if (grup) return k !== '^' && k !== '!' && (islem || harf || rakam);
+  if (grup) return k !== '^' && k !== '!' && (islem || harf || rakam || (nokta && k === ','));
   // derece ve türev işareti tek başına bir üs: ardından ne gelirse gelsin dışarı
   if (dal === 'superscript' && /^(?:\\circ|\\degree|\\prime|\\doubleprime|\s)+$/.test(ic)) return k !== "'";
   if ((dal === 'superscript' || dal === 'subscript') && /int$|\]$/.test(taban)) { if (k === '_' || k === '^') return true; return SAYI.test(ic) || HARF.test(ic) ? !rakam && !/\\pi$/.test(ic) || harf || k === '(' : false; }
@@ -25,7 +25,9 @@ export function cikilsin({dal, tur, taban = '', ic, grup, sablon, pay = ''}, k) 
     return !rakam;
   }
   if (dal === 'below' && tur === 'genfrac') {
-    if (sablon) return false; if (k === ',' && /\\pi/.test(pay)) return true; if (SAYI.test(ic)) return islem;
+    if (sablon) return false; if (k === ',' && (/\\pi/.test(pay) || (nokta && /^-?[\d{}\s]+$/.test(ic)) || (nokta && grup))) return true;
+    // 1/2x: hesap makinesi gibi oku, x paydaya girmez; paydada istersen 1/(2x) yazılır
+    if (harf && SAYI.test(ic) && SAYI.test(sade(pay))) return true; if (SAYI.test(ic)) return islem;
     return '+-*·×/'.includes(k);
   }
   if (tur === 'surd') return SAYI.test(ic) && islem;
@@ -41,7 +43,7 @@ export function akilliImlec(m, k, sablon = false) {
     let taban = u.command || u.value || ''; if (u.type === 'subsup' && u.leftSibling) { const s = u.leftSibling; taban = s.type === 'leftright' ? ')' : s.command || s.value || ''; } else if (u.type === 'leftright') taban = ')';
     const pay = u.type === 'genfrac' && dal === 'below' && Array.isArray(u.branch('above')) && u.branch('above').length ? (q => m.getValue(md.offsetOf(q[0]), md.offsetOf(q.at(-1)), 'latex'))(u.branch('above')) : '';
     const grup = dizi.length === 2 && dizi[1].type === 'leftright' && dizi[1].rightDelim !== '?';
-    if (!cikilsin({dal, tur: u.type, taban, ic, grup, sablon, pay}, k)) break; if (!m.executeCommand('moveAfterParent')) break;
+    if (!cikilsin({dal, tur: u.type, taban, ic, grup, sablon, pay, nokta: !!m._nokta}, k)) break; if (!m.executeCommand('moveAfterParent')) break;
   }
   // ln5/ln2: pay yalnız 5 değil, ln5
   if (k === '/') {

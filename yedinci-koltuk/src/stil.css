@@ -250,3 +250,6 @@ p.bso{background:rgba(14,4,18,.66);padding:5px 16px 8px;width:max-content;max-wi
 .eksi.yz:before{content:attr(data-y);width:auto;height:auto;background:none;font-size:var(--yb,40px)}
 .vzb.bos{pointer-events:none;border:0!important;opacity:.5}
 .pszn{display:flex;gap:3px;align-items:center}.pszn button{width:30px;height:30px;font:600 18px/1 var(--bas);color:#ffe9da;opacity:.55;border-radius:50%;border:1.2px solid transparent;transition:.2s}.pszn button:hover{opacity:1}.pszn button.s{opacity:1;border-color:#ffd9a8;color:#ffd9a8}
+
+/* sınav kâğıdındaki şekiller */
+.sekl{margin:14px auto 6px;max-width:100%}.sekl svg{display:block;overflow:visible}.skt{position:absolute;line-height:1;white-space:nowrap;pointer-events:none;text-shadow:0 0 2px var(--kagit),0 0 3px var(--kagit),0 0 4px var(--kagit),0 0 5px var(--kagit)}.sekl figcaption{text-align:right;font-style:italic;font-size:13px;color:var(--mur2);margin-top:2px}.sekl figcaption p{font-size:13px}.sekl.tb{display:flex;justify-content:center}.sktb{border-collapse:collapse;font-size:15.5px}.sktb td,.sktb th{border:1px solid var(--mur);padding:7px 13px;text-align:center;font-weight:450}.sktb th{background:rgba(90,15,39,.07)}
