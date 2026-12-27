@@ -10,6 +10,6 @@ const Z = [
   {sira: 'Dördüncü', yazi: '÷', muhur: {tex: 'n', yazi: 'n', ad: 'Payda', i: 'Paydayı', bos: '\\phantom{nn}'}, geri: 'Geri alınan payda', kasa: '4.5',
     basla: 'On iki şehirde paydalar silindi. Kimse “kaç kişide?” diye sormuyor.', kalan: n => `${n} şehirde payda hâlâ boş.`, hazir: 'On iki paydanın on ikisi de yerinde. Kasa seni bekliyor.', bitti: 'Dördüncü sezon bitti. Her oranın altında ne olduğu yazıyor.'},
   {sira: 'Beşinci', yazi: '′', muhur: {tex: '{}^{\\prime}', yazi: '′', ad: 'Türev işareti', i: 'İşareti', bos: '\\phantom{0}'}, geri: 'Geri alınan işaret', kasa: '5.1',
-    basla: 'On bir şehirde küçücük bir işaret eksik: ya ′ ya + C. İlkinden başla.', kalan: n => `${n} şehirde küçük işaret hâlâ kayıp.`, hazir: 'On bir işaretin on biri de yerinde. Son kasa seni bekliyor.', bitti: 'Beşinci sezon bitti. Artık değişimin dilini okuyorsun.'}];
+    basla: 'On bir şehirde küçücük bir işaret eksik: ya ′ ya + C. İlkinden başla.', kalan: n => `${n} şehirde küçük işaret hâlâ kayıp.`, hazir: 'On bir işaretin on biri de yerinde. Son kasa seni bekliyor.', bitti: 'Beşinci sezon bitti. Artık değişimin dilini okuyorsun.'}];
 export const SEZON = Z.map((z, i) => ({...z, i, kodlar: SEHIRLER.filter(s => s.alan === i).map(s => s.kod)}));
 export const sezonNo = kod => +kod[0] - 1;

@@ -12,6 +12,7 @@ import {radar, kalanGun, iaGun} from '../radar.js';
 import {halkalar} from './soygun.jsx';
 import {ses, muzik} from '../ses.js';
 import {etiketDuzeni} from './etiket.js';
+import {Tanitim} from './tanitim.jsx';
 
 const bittiMi = (d, k) => !!d.vaka[k]?.bitti;
 /** Oturulan koltuğun sıradaki şehri */
@@ -24,7 +25,9 @@ const SURE = [['2 dk', 2, 'Canım istemiyor'], ['12 dk', 12, 'Günlük'], ['50 d
 const nok = e => [e.clientX / innerWidth, e.clientY / innerHeight];
 
 
-export function KureEkran({gelen, sonraki, yeni, final}) {
+/** Haritaya ilk gelişte beş koltuk tanıtılır; bir vakadan ya da kasadan dönerken araya girmez */
+export function KureEkran(p) { const [tan, setTan] = useState(() => { const d = depo.al(); return !!d.kur && !d.tanitim && !p.yeni && !p.final; }); return tan ? <Tanitim Etiket={SehirEtiketi} durumlar={durumlar} bitti={() => setTan(false)} /> : <Harita {...p} />; }
+function Harita({gelen, sonraki, yeni, final}) {
   const d = depo.kullan(), [sec, setSec] = useState(null), [ust, setUst] = useState(-1), [k, setK] = useState(d.ayar.sure ?? 1), s = siradaki(d), Z = SEZON[d.sezon || 0], KS = kasaAl(d), R = useMemo(() => radar(d), [d.kanit, d.kur]), bitti = Z.kodlar.filter(k => bittiMi(d, k)).length, vizeler = VAKALAR.filter(v => bittiMi(d, v.kod)).length, bek = bekleyenHata(d).length;
   // sahne ve olaylar
   useEffect(() => {
@@ -39,7 +42,7 @@ export function KureEkran({gelen, sonraki, yeni, final}) {
   }, []);
   useEffect(() => { motor.al('kure').durum(durumlar(d)); }, [d.vaka, d.kanit, d.hata, d.kart, d.sezon]);
   /** Başka bir koltuğa geç: o koltuğun şehirleri yanar */
-  const otur = useCallback(i => { if (i === (depo.al().sezon || 0)) return; ses.damga(); depo.yaz({sezon: i}); setSec(null); const A = motor.al('kure'), z = SEZON[i], v = siradaki(depo.al(), i), j = SEHIR[v?.kod || z.kasa].i; A.sec(j); A.sehreDon(j, 1.7); z.kodlar.filter(k => SEHIR[k].i !== j).forEach((k, q) => setTimeout(() => { if (motor.sahne === A && (depo.al().sezon || 0) === i) { A.ucus(j, SEHIR[k].i, 1.5, KOLTUK[i].r); ses.tik(.7 + q * .09); } }, 700 + q * 90)); if (v) onHazir(v.kod); }, []);
+  const otur = useCallback(i => { if (i === (depo.al().sezon || 0)) return; ses.damga(); depo.yaz({sezon: i}); setSec(null); const A = motor.al('kure'), z = SEZON[i], v = siradaki(depo.al(), i), j = SEHIR[v?.kod || z.kasa].i; A.sec(j); A.sehreDon(j, 1.7); z.kodlar.filter(k => SEHIR[k].i !== j).forEach((k, q) => setTimeout(() => { if (motor.sahne === A && (depo.al().sezon || 0) === i) { A.ucus(j, SEHIR[k].i, 1.5, KOLTUK[i].r, .7, .26); ses.tik(.7 + q * .09); } }, 700 + q * 90)); if (v) onHazir(v.kod); }, []);
   useEffect(() => { const z = setInterval(etiketDuzeni, 240); return () => clearInterval(z); }, []);
   const vakaAc = useCallback((kod, ad = 'vaka') => { const A = motor.al('kure'), i = SEHIR[kod].i; if (SEHIR[kod].alan !== (depo.al().sezon || 0)) depo.yaz({sezon: SEHIR[kod].alan}); ses.ucus(1.4); A.kilitle(true); A.sehreDon(i, .9); A.yakin(1.75, 1.15, 'power2.in'); setTimeout(() => git({ad, kod, nokta: A.ekran(i)}), 820); }, []);
   const basla = useCallback(() => { ses.damga(); depo.yaz(q => ({ayar: {...q.ayar, sure: k}})); git({ad: 'seans', dk: SURE[k][1]}); }, [k]); useTus(basla, [' ']);
@@ -49,7 +52,7 @@ export function KureEkran({gelen, sonraki, yeni, final}) {
     <button className="sagust" onClick={() => git('radar')}><span className="tah"><Akan v={R.not} /></span><span style={{fontSize: 14.5}}>{R.olculen < 3 ? 'ilk tahmin' : 'bugünkü tahmin'}{R.notAlt !== R.notUst ? `, ${R.notAlt}–${R.notUst} arası` : ''}</span><small>Kasım 2027’ye {kalanGun()} gün</small>{iaGun(d) > 0 && <small>IA teslimine {iaGun(d)} gün</small>}</button>
     {[...goster].map(i => <SehirEtiketi key={i} i={i} yn={!!d.vaka[SEHIRLER[i].kod]?.bitti} onemli={s?.kod === SEHIRLER[i].kod || i === ust || i === sec} />)}
     <AnimatePresence>{S ? <motion.aside className="gorev" key={'s' + sec} initial={{y: 40, opacity: 0, rotate: -2}} animate={{y: 0, opacity: 1, rotate: 0}} exit={{y: 40, opacity: 0}} transition={{type: 'spring', stiffness: 220, damping: 22}}><div className="kck soluk">{KOLTUK[S.koltuk].ad}, {S.kod}</div><h3>{S.ad}</h3><p><b>{S.konu}.</b> {S.olay}</p><div style={{display: 'flex', gap: 12, alignItems: 'center'}}><Ana tus={['Enter']} onClick={() => vakaAc(S.kod)}>{d.vaka[S.kod]?.bitti ? 'Yeniden oyna' : d.vaka[S.kod]?.adim ? 'Kaldığın yerden' : 'Vakayı aç'}</Ana><button className="bag" onClick={() => vakaAc(S.kod, 'dosya')}>Formül turu</button><button className="bag" onClick={() => { setSec(null); }}>Kapat</button></div></motion.aside>
-      : s ? <motion.aside className="gorev" key={'g' + s.kod} initial={{y: 40, opacity: 0}} animate={{y: 0, opacity: 1, transition: {delay: yeni ? 3 : .4, type: 'spring', stiffness: 180, damping: 22}}} exit={{y: 40, opacity: 0}}><div className="kck soluk">{KOLTUK[Z.i].ad}, şehir {Z.kodlar.indexOf(s.kod) + 1} / {Z.kodlar.length}</div><h3>{s.yer}{/^\d/.test(s.tarih) ? ', ' + s.tarih : ''}</h3><p><b>{s.baslik}.</b> {SEHIR[s.kod].olay}</p><Ana tus={['Enter']} onClick={() => vakaAc(s.kod)}>{d.vaka[s.kod]?.adim ? 'Kaldığın yerden' : 'Vakayı aç'}</Ana></motion.aside>
+      : s ? <motion.aside className="gorev" key={'g' + s.kod} initial={{y: 40, opacity: 0}} animate={{y: 0, opacity: 1, transition: {delay: yeni ? 3 : .4, type: 'spring', stiffness: 180, damping: 22}}} exit={{y: 40, opacity: 0}}><div className="kck soluk">{KOLTUK[Z.i].ad}, şehir {Z.kodlar.indexOf(s.kod) + 1} / {Z.kodlar.length}</div><h3>{s.yer}{/^\d/.test(s.tarih) ? ', ' + s.tarih : ''}</h3><p><b>{s.baslik}{/[?!.…]$/.test(s.baslik) ? '' : '.'}</b> {SEHIR[s.kod].olay}</p><Ana tus={['Enter']} onClick={() => vakaAc(s.kod)}>{d.vaka[s.kod]?.adim ? 'Kaldığın yerden' : 'Vakayı aç'}</Ana></motion.aside>
       : <motion.aside className="gorev" key={'k' + Z.i} initial={{y: 40, opacity: 0}} animate={{y: 0, opacity: 1}} exit={{opacity: 0}}><Bitis d={d} Z={Z} KS={KS} otur={otur} /></motion.aside>}</AnimatePresence>
     <Muhur k={k} setK={setK} basla={basla} />
     <button className="ayrd" onClick={() => git('ayar')} aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" strokeWidth="1.6" /><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>Ayarlar</button>

@@ -36,6 +36,8 @@ export function cikilsin({dal, tur, taban = '', ic, grup, sablon, pay = '', nokt
 /** Tuş basılmadan hemen önce çağrılır. true dönerse tuş burada işlendi */
 export function akilliImlec(m, k, sablon = false) {
   const md = m._mathfield?.model; if (!md || k.length !== 1 || !m.selectionIsCollapsed) return false;
+  // e^2x+C: integral sabiti üssün parçası olamaz, artısıyla birlikte aşağı iner
+  if (k === 'C') { const a = md.at(md.position); if (a?.parent && a.parentBranch === 'superscript' && a.isLastSibling && a.value === '+' && a.leftSibling && a.leftSibling.type !== 'first') { m.executeCommand('deleteBackward'); m.executeCommand('moveAfterParent'); m.insert('+'); return false; } }
   for (let n = 0; n < 8; n++) {
     const a = md.at(md.position), u = a?.parent; if (!u || !u.parent || u.type === 'leftright' || !a.isLastSibling) break;
     const dal = a.parentBranch, dizi = u.branch(dal); if (!Array.isArray(dizi)) break; const ic = m.getValue(md.offsetOf(dizi[0]), md.position, 'latex');

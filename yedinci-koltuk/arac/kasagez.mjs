@@ -7,5 +7,5 @@ a.push("js:git('soygun');undefined", 'bekle:3000', 'cek', 'tikla:.dip .dg.bas', 
 q.parca.slice(0, n).forEach((p, i) => { p.cozum.forEach(s => yaz(s.t)); a.push('bekle:1500'); if (i === 0 || (i === n - 1)) a.push('cek'); a.push('bekle:1400'); });
 if (n === 5) a.push('bekle:5200', 'cek', 'bekle:3600', 'cek', 'bekle:6500', 'cek', 'tikla:.dip .dg.bas', 'bekle:3600', 'cek'); else a.push('bekle:2600', 'cek');
 const hep = VAKALAR.filter(x => x.sezon === sz).map(x => x.kod), v = Object.fromEntries((n === 5 ? hep : hep.filter(k => !KASA[sz].vize.slice(n).includes(k))).map(k => [k, {bitti: 1766000000000}]));
-const r = spawnSync('node', ['arac/gez.mjs', ad, '1280x800', ...a], {env: {...process.env, DEPO: JSON.stringify({kur: {ad: 'Baran', not: 4}, vaka: v, sezon: sz})}, encoding: 'utf8', timeout: 150000});
+const r = spawnSync('node', ['arac/gez.mjs', ad, '1280x800', ...a], {env: {...process.env, DEPO: JSON.stringify({tanitim: 'x', kur: {ad: 'Baran', not: 4}, vaka: v, sezon: sz})}, encoding: 'utf8', timeout: 150000});
 console.log(r.stdout.split('\n').slice(-3).join('\n'), r.stderr.slice(-600));

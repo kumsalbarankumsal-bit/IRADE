@@ -56,3 +56,6 @@ macOS'ta deneme imkânı yok (GitHub Actions API kapalı) → aynı Electron sü
 İmza yok → rcodesign ile ad-hoc; ilk açılış: Sistem Ayarları > Gizlilik ve Güvenlik > Yine de Aç.
 Dosyalar: ana/ (Electron), src/ (uygulama), arac/ (derleme, dmg, ekran görüntüsü), test/.
 Kod dili Türkçe adlar; yorumlar kısa. İndirilen Electron zip'leri: scratchpad/kur/e-*.zip
+
+## Haritanın ilk açılışı
+Haritaya ilk gelişte beş koltuk sırayla tanıtılır (`src/ui/tanitim.jsx`): adı gelir, işareti kapılıp götürülür, şehirleri kasanın şehrinden çıkan izlerle yanar. Bir kez oynar (`tanitim` alanı); eski kayıtla açılınca ilk cümle değişir. Haritadaki uçuş izleri indikten sonra geri sarılıp silinir.

@@ -109,7 +109,7 @@ export function kureKur(motor) {
   const rota = new THREE.Group(); kure.add(rota);
   function yay(a, b, {r = '#c9f7df', kalin = .0015, yuk = .16, g = .6} = {}) {
     const w = a.angleTo(b), n = 72, c = []; for (let i = 0; i <= n; i++) { const f = i / n, p = a.clone().multiplyScalar(Math.sin((1 - f) * w) / Math.sin(w)).addScaledVector(b, Math.sin(f * w) / Math.sin(w)); c.push(p.normalize().multiplyScalar(1.003 + yuk * Math.min(1, w * 1.1) * Math.sin(Math.PI * f))); }
-    const m = isima({r, g, uniforms: {uYol: {value: 0}, uSec: {value: 0}}, frag: 'float x=vUv.x;float git=step(x,uYol);float kuy=exp(-(uYol-x)*9.)*step(x,uYol);float cz=step(.45,fract(x*26.-uT*.35));a=git*(.16+.34*cz)+kuy*.9*step(uYol,.999);a+=git*exp(-pow((fract(x-uT*.11)-.5)*24.,2.))*.9;'});
+    const m = isima({r, g, uniforms: {uYol: {value: 0}, uCek: {value: 0}}, frag: 'float x=vUv.x;float git=step(x,uYol);float kuy=exp(-(uYol-x)*9.)*step(x,uYol);float cz=step(.45,fract(x*26.-uT*.35));a=git*(.16+.34*cz)+kuy*.9*step(uYol,.999);a+=git*exp(-pow((fract(x-uT*.11)-.5)*24.,2.))*.9;a*=step(uCek,x);'});
     return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c), 90, kalin, 6, false), m);
   }
   const bak = {lo: 24, la: 26}, hiz = {lo: 0, la: 0}; let tut = null, sec = -1, bos = 0, kilit = false, zoom = {v: 5.1};
@@ -125,7 +125,8 @@ export function kureKur(motor) {
     yakin(z, sure = 1.6, ease = 'power3.inOut') { return gsap.to(zoom, {v: z, duration: sure, ease}); },
     kilitle(v) { kilit = v; },
     rotaCiz(ciftler, {anim = true, r = '#c9f7df'} = {}) { rota.children.slice().forEach(c => { c.geometry.dispose(); rota.remove(c); }); ciftler.forEach(([a, b], j) => { const m = yay(yp[a], yp[b], {r}); rota.add(m); if (anim) gsap.to(m.material.uniforms.uYol, {value: 1, duration: 1.6, delay: j * .16, ease: 'power2.inOut'}); else m.material.uniforms.uYol.value = 1; }); },
-    ucus(a, b, sure = 2.2, r = '#c9f7df') { const m = yay(yp[a], yp[b], {r, kalin: .0036, yuk: .3}); rota.add(m); return gsap.to(m.material.uniforms.uYol, {value: 1, duration: sure, ease: 'power2.inOut'}); },
+    /** Kuyruklu yıldız a’dan b’ye gider; indikten kal saniye sonra izi geri sarılıp silinir */
+    ucus(a, b, sure = 2.2, r = '#c9f7df', kal = 1.2, g = .6) { if (a === b) return gsap.timeline(); const m = yay(yp[a], yp[b], {r, g, kalin: .0036, yuk: .3}), u = m.material.uniforms; rota.add(m); return gsap.timeline({onComplete() { rota.remove(m); m.geometry.dispose(); }}).to(u.uYol, {value: 1, duration: sure, ease: 'power2.inOut'}).to(u.uCek, {value: 1, duration: .9, ease: 'power2.in'}, '+=' + kal); },
     /** ekrandaki noktaya en yakın görünen şehir */
     vur(x, y, esik = 26) { let en = -1, eu = esik; const v = gv; yp.forEach((p, i) => { v.copy(p).applyMatrix4(kure.matrixWorld); const n = v.clone().normalize(); if (n.dot(kamera.position.clone().sub(v).normalize()) < .08) return; v.project(kamera); const X = (v.x * .5 + .5) * innerWidth, Y = (.5 - v.y * .5) * innerHeight, u = Math.hypot(X - x, Y - y) - (dr[i] > .5 ? 6 : 0); if (u < eu) { eu = u; en = i; } }); return en; },
     ekran(i) { const v = yp[i].clone().applyMatrix4(kure.matrixWorld).project(kamera); return [v.x * .5 + .5, .5 - v.y * .5]; },
@@ -139,5 +140,6 @@ export function kureKur(motor) {
       rig.p.set(0, 0, zoom.v); kure.rotation.set(bak.la * D, (-90 - bak.lo) * D, 0, 'XYZ'); kure.updateMatrixWorld();
       const [lo, la] = api.gunesSabit || gunesYeri(); yuz.uniforms.uGunes.value.copy(yer(lo, la)); atm.material.uniforms.uG.value.copy(yer(lo, la)).applyQuaternion(kure.quaternion);
       yildiz.rotation.y = (-bak.lo * D) * .25; yildiz.rotation.x = bak.la * D * .15; halka.rotation.y += dt * .012; }};
+  api.api = api; // film oynatıcısı bütün sahnelere aynı yoldan ulaşır
   return api;
 }

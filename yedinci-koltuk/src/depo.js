@@ -12,7 +12,7 @@ export function depoKur(ilk) {
     kullan(sec = x => x) { const son = useRef(); const al = useCallback(() => { const y = sec(d); return son.current !== undefined && es(son.current, y) ? son.current : (son.current = y); }, [sec]); return useSyncExternalStore(o.dinle, al); }};
   return o;
 }
-export const BOS = {surum: 1, kur: null, vaka: {}, kart: {}, drill: {}, disli: {}, hata: [], kanit: {}, gun: {}, telgraf: {cozulen: {}, son: null}, kasa: {}, kasalar: {}, sezon: 0, pozisyon: {}, kitap: {}, dosya: {}, kapsul: null, kapanis: null, rutbe: null, ayar: {ses: true, muzik: true, perde: false, yalin: false, safak: true}, settings: {unlockAll: true}, canli: null, tohum: 1};
+export const BOS = {surum: 1, kur: null, vaka: {}, kart: {}, drill: {}, disli: {}, hata: [], kanit: {}, gun: {}, telgraf: {cozulen: {}, son: null}, kasa: {}, kasalar: {}, sezon: 0, pozisyon: {}, kitap: {}, dosya: {}, kapsul: null, kapanis: null, tanitim: null, rutbe: null, ayar: {ses: true, muzik: true, perde: false, yalin: false, safak: true}, settings: {unlockAll: true}, canli: null, tohum: 1};
 export const depo = depoKur(BOS);
 const ANA = typeof window !== 'undefined' ? window.koltuk : null, AD = 'yedinci-koltuk';
 let zaman = null, hazir = false;
