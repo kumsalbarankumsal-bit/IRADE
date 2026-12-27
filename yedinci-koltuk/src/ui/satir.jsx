@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 import {MathfieldElement} from 'mathlive';
 import {AnimatePresence, motion, Dg, Ana, Cember, gsap, sicrat} from './parca.jsx';
 import {Tex, Metin} from './tex.jsx';
-import {denetle, HATA_TUR} from '../mat/denetim.js';
+import {denetle} from '../mat/denetim.js';
 import {tex as yazTex} from '../mat/ifade.js';
 import {akilliImlec, oluTus, onar, ustenCikar} from '../mat/tus.js';
 import {Makine} from './makine.jsx'; import {Sekil} from './sekil.jsx';
@@ -82,4 +82,3 @@ export function Satir({soru, sinav = false, konu, kimlik, tepki, hatali, parcaBi
       : <Parca key={i} p={p} etiket={ad(p, i)} sinav={sinav} konu={p.konu || konu} kimlik={kimlik} sira={i} hm={soru.hm} liste={soru.liste} tepki={tepki} hatali={hatali} bitti={r => { sn.current[i] = r; parcaBitti?.(i, r); if (i + 1 < P.length) { ses.kagit(); setS(i + 1); } else { ses.zafer(); const t = sn.current; bitti({al: t.reduce((a, x) => a + x.al, 0), top: t.reduce((a, x) => a + x.top, 0), sn: t.reduce((a, x) => a + x.sn, 0), ipucu: t.reduce((a, x) => a + x.ipucu, 0), yanlis: t.reduce((a, x) => a + x.yanlis, 0), goster: t.reduce((a, x) => a + x.goster, 0), parca: t}); } }} />}
   </div>)}</div>;
 }
-export {HATA_TUR};

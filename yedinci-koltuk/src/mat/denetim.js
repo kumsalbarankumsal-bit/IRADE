@@ -64,6 +64,8 @@ const TUR = {
   isaret: {ad: 'İşaret', p: 1}, parantez: {ad: 'Eksi ve parantez', p: 1.5}, ic: {ad: 'Parantezin içi ve dışı', p: 1.4}, us: {ad: 'Üs', p: 2.4}, birfark: {ad: 'n mi, n − 1 mi?', p: 2}, yuzde: {ad: 'Yüzdeyi çevirme', p: 2.2}, ters: {ad: 'Ters işlem', p: 3}, kesir: {ad: 'Pay ile payda', p: 2.8}, payda: {ad: 'Yanlış payda', p: 3}, log: {ad: 'Logaritma kuralı', p: 2.6}, dagitma: {ad: 'Dağıtma', p: 2.7}, on: {ad: '10’un kuvveti', p: 2.3}, trig: {ad: 'sin, cos, tan', p: 1.6}, aci: {ad: 'Derece ve radyan', p: .9}, sinir: {ad: 'Sınırların sırası', p: 1.2}, turev: {ad: 'Türev kuralı', p: 2.1}, sabit: {ad: '+C', p: .8}, yarim: {ad: '½ çarpanı', p: 3.4}, tuzak: {ad: 'Bilinen tuzak', p: 0}, islem: {ad: 'İşlem', p: 9}, formul: {ad: 'Formül', p: 5}, yuvarlama: {ad: 'Yuvarlama', p: 5},
 };
 export const HATA_TUR = TUR;
+/** Hata türünün adı; sınav kâğıdında elle seçilen sebepler de burada */
+export const hataAd = t => TUR[t]?.ad || {sira: 'İşlem sırası', okuma: 'Soruyu yanlış okumak', fikir: 'Nereden başlanacağı'}[t] || 'İşlem';
 const DE = (t, o) => ({t, id: -1, ...o});
 const TRIG = {sin: ['cos', 'tan'], cos: ['sin', 'tan'], tan: ['sin', 'cos'], arcsin: ['arccos', 'arctan'], arccos: ['arcsin', 'arctan'], arctan: ['arcsin', 'arccos']};
 function* duzeltmeler(kok, e0) {

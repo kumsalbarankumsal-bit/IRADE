@@ -10,7 +10,7 @@ import {motor, sahneye, git, sars} from './yonetmen.js';
 import {VAKALAR, VAKA} from '../veri/vakalar.js';
 import {SEHIR} from '../veri/sehirler.js';
 import {KOLTUK} from '../veri/koltuklar.js';
-import {HATA_TUR} from './satir.jsx';
+import {hataAd} from '../mat/denetim.js';
 import {depo, hemenKaydet, kasaAl} from '../depo.js';
 import {radar, SINIR, PASAPORT, kalanGun} from '../radar.js';
 import {dayKey} from '../formup/lib/util.js';
@@ -36,7 +36,7 @@ export const PasKapak = ({hex, eski, yeni, desen = DESEN0}) => <div className={'
 
 export function Kimlik({d, R, uv, canli, duzen, masa}) {
   const k = d.kur || {}, u = PASAPORT(R.not), ds = k.desen || DESEN0, sat = Object.values(d.gun).reduce((a, g) => a + (g.satir || 0), 0), vz = VAKALAR.filter(v => d.vaka[v.kod]?.bitti).length, dsl = Object.values(d.disli).filter(x => x >= 1).length;
-  const en = useMemo(() => { const s = {}; d.hata.forEach(h => { s[h.tur] = (s[h.tur] || 0) + (h.n || 1); }); const o = Object.entries(s).sort((a, b) => b[1] - a[1])[0]; return o && [HATA_TUR[o[0]] || o[0], o[1]]; }, [d.hata]);
+  const en = useMemo(() => { const s = {}; d.hata.forEach(h => { s[h.tur] = (s[h.tur] || 0) + (h.n || 1); }); const o = Object.entries(s).sort((a, b) => b[1] - a[1])[0]; return o && [hataAd(o[0]), o[1]]; }, [d.hata]);
   return <div className="syf sag pkm" style={{backgroundImage: `${tel('#8a3b4c', .2, ds, {R: 176, cx: 290, cy: 250, kat: 8})}, var(--dokuma)`}}><header><b>Kimlik</b><span className="num">{pasNo(k)}</span></header>
     <div className="pki"><div className="pkf"><Vesikalik resim={k.resim} w={148} /><i className="holo" /></div><dl><div><dt>Ad</dt><dd className="ad">{k.ad || 'Yolcu'}</dd></div><div><dt>Koltuk</dt><dd>Yedinci</dd></div><div><dt>Rütbe</dt><dd>{u[2]}</dd></div><div><dt>Veriliş</dt><dd>{gunAy(k.tarih || Date.now())}</dd></div><div><dt>Sınav</dt><dd>Matematik AA SL<br />Kasım 2027</dd></div><div><dt>Hedef</dt><dd className="ad num">7</dd></div></dl></div>
     <div className="pim">{k.imza?.length ? <Imza cizgi={k.imza} w={270} canli={canli} gecik={1.1} /> : masa ? <span className="imb" /> : <button className="bag" onClick={duzen}>İmzanı at</button>}<span>İmza</span>{!masa && <button className="bag" onClick={duzen}>Kimliği düzenle</button>}</div>

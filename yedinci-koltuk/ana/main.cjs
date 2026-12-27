@@ -38,6 +38,10 @@ ipcMain.handle('yedekAl', async (e, ad, s) => {
   if (r.canceled || !r.filePath) return false; try { fs.writeFileSync(r.filePath, s); return true; } catch (h) { dialog.showErrorBox('Yedek kaydedilemedi', String(h.message || h)); return false; }
 });
 
+/* ---------- dışarı açılan bağlantılar: yalnız bu liste, sistemin tarayıcısında ---------- */
+const BAG = {ornek: 'https://www.ibo.org/globalassets/new-structure/university-admission/pdfs/dp-mathematics-analysis-and-approaches-specimen-papers-en.pdf', sayfa: 'https://www.ibo.org/programmes/diploma-programme/assessment-and-exams/sample-exam-papers/'};
+ipcMain.handle('baglanti', async (e, ad) => { if (!bizden(e) || !Object.hasOwn(BAG, ad)) return false; try { await shell.openExternal(BAG[ad]); return true; } catch { return false; } });
+
 /* ---------- pencere ---------- */
 let pen = null;
 const DURUM = () => path.join(app.getPath('userData'), 'pencere.json');
@@ -69,7 +73,7 @@ function menu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(T));
 }
 
-const TUR = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml'};
+const TUR = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.ttf': 'font/ttf', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml'};
 app.whenReady().then(() => {
   nativeTheme.themeSource = 'dark';
   app.setAboutPanelOptions({applicationName: 'Yedinci Koltuk', applicationVersion: app.getVersion(), version: '', copyright: 'IB Matematik AA SL, Kasım 2027. Kurgu bir masa, gerçek sorular.'});
