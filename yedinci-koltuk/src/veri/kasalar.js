@@ -1,7 +1,7 @@
 // İkinci, üçüncü, dördüncü ve beşinci sezonun kasaları. Her biri 12 puanlık, beş parçalı bir Section B sorusu.
 import {rng} from '../formup/lib/util.js';
 import {tuzakGecer} from './sorular.js';
-import {tam, sec, N, uc, M, A, c, eksi, art, cok, ebob, ks, fE, tersE, binE, norE, tabE, tablo} from './kur.js';
+import {tam, sec, N, uc, M, A, c, eksi, art, cok, ebob, ks, ts, fE, tersE, binE, norE, tabE, tablo, X5, pf, tu, fo, fo1, koyT, teT} from './kur.js';
 import {binomcdf, normTers} from '../mat/dagilim.js';
 const son = A('son', 'sonuç');
 const bagla = (P, V) => P.map((p, i) => ({...p, konu: V[i], tuzak: (p.tuzak || []).filter(t => tuzakGecer(t, p))}));
@@ -89,4 +89,29 @@ function kasa4(tohum) {
 }
 export const KASA4 = {halka: [['Göster ki', 'toplam 1'], ['Çark', 'beklenen değer'], ['Üst üste dönüşler', 'binom'], ['Bilindiğine göre', 'koşullu olasılık'], ['Bilye', 'ters normal']], vize: V4, soru: kasa4,
   giris: 'Gece yarısı. Bay Yuvarlak’ın dördüncü kasası, gazinonun altında; kapısında bir çark dönüyor.', kapi: 'On iki şehirden çalınan bütün paydalar burada.', mektup: 'Paydaların yerinde. Artık biri sana yüzde söyleyince “neyin yüzdesi?” diyorsun, stajyer. Leibniz’in masasında ise küçücük bir işaret eksik. B. Y.', eksik: 'Son iki halka koşullu olasılık ile ters normal istiyor.', yolcu: 'Paydaları yolcula', yer: 'Monte Carlo, kasa'};
-export const KASA5 = null;
+/* ---------- 5: ′ ve + C ---------- */
+const V5 = ['5.3', '5.8', '5.7', '5.4', '5.11'];
+function kasa5(tohum) {
+  const r = rng(tohum), [p, q] = sec(r, [[-1, 3], [-2, 4], [1, 3], [-1, 5], [-2, 6], [1, 5], [2, 4], [-1, 7]]), T = p + q, m = 1.5 * T, e = sec(r, [-7, -5, -4, -2, 1, 3, 4, 6, 9]), k = [1, -m, 3 * p * q, e], d = tu(k), dd = tu(d), F = pf(k), n = 3 * p * q, kare = cok([1, -T, p * q]), L = cok([n, e]), y0 = F(p), h = [-1, m, 0, 0], A0 = m ** 4 / 12;
+  const lin = v => `(x${art(-v)})`, G = x => n * x + e, lo = Math.min(F(q), G(-.5), F(-.9), 0), hi = Math.max(F(p), G(0), F(m), 0), pay = (hi - lo) * .12;
+  return {tohum, hm: false, konu: '5.8', puanTop: 12, giris: {
+    en: `Let $f(x)=${cok(k)}$, for $x\\in\\mathbb{R}$. The diagram shows the graph of $f$ and the line $L$, the tangent to the graph at the point where $x=0$.`, tr: `$x\\in\\mathbb{R}$ için $f(x)=${cok(k)}$ olsun. Şekilde $f$ grafiği ile grafiğin $x=0$ noktasındaki teğeti, $L$ doğrusu var.`},
+    sekil: {tur: 'grafik', w: 390, h: 280, olcek: false, x: [Math.min(-1.6, p - 1.1), m * 1.14], y: [lo - pay, hi + pay * 1.6], egri: [{f: F, a: Math.min(-1.1, p - .7), b: m * 1.05}, {f: G, a: Math.min(-1.1, p - .7), b: m * 1.05, kes: true}], etiket: [{x: m * .5, y: G(m * .5) + pay * (n > 0 ? 1 : .9), t: 'L'}], dolgu: [{f: G, g: F, a: 0, b: m}]}, parca: bagla([
+    {en: `Show that $f'(x)=3${lin(p)}${lin(q)}$.`, tr: `$f'(x)=3${lin(p)}${lin(q)}$ olduğunu göster.`, bil: fo(k), harfler: "f'(x), x", hedef: {tur: 'ifade', s: "f'(x)", tex: `3${lin(p)}${lin(q)}`, esnek: 1, goster: true}, puan: [M({tex: cok(d)}, 'türev almak'), A('son', 'verilen sonuca varmak')],
+      ipucu: ['“Show that”: sonuç belli, puan yolda. Önce terim terim türev.', `$f'(x)=${cok(d)}$`, `3 ortak çarpan: $3(${kare})$. İçini çarpanlara ayır.`],
+      cozum: [c(`f'(x)=${cok(d)}`, 'Üs öne iner, bir eksilir. Sondaki sayı kaybolur.'), c(`f'(x)=3(${kare})`, '3 ortak çarpan.'), c(`f'(x)=3${lin(p)}${lin(q)}`, 'İstenen biçim.')]},
+    {en: 'Find the $y$-coordinate of the local maximum point of the graph of $f$.', tr: '$f$ grafiğinin yerel maksimum noktasının $y$’sini bul.', bil: fo1(k, p, {y: y0}), harfler: "x, y, f, f'", hedef: {s: 'y', v: y0, tur: 'tam'}, puan: [M({v: p, s: 'x'}, 'doğru kökü seçmek'), M('yol', 'f’de yerine koymak'), son],
+      ipucu: [`Eğim iki yerde 0: ${ts(p)} ve ${ts(q)}. Hangisi tepe?`, `$f''(x)=${cok(dd)}$. $x=${eksi(p)}$ için eksi çıkıyor: tepe orada.`, `$f(${eksi(p)})=${koyT(k, p)}$`], tuzak: [{v: F(q), m: `Bu, çukurun yüksekliği. Tepe $x=${eksi(p)}$ noktasında.`, tur: 'ters'}, {v: 0, m: 'Türeve koymuşsun; orada elbette 0 çıkar. y için f’ye koy.', tur: 'turev'}],
+      cozum: [c(`x=${eksi(p)}`, `$f'$ orada artıdan eksiye geçiyor: tepe.`), c(`y=f(${eksi(p)})=${koyT(k, p)}`, 'Yükseklik için f’ye konur, türeve değil.'), c(`y=${eksi(y0)}`, 'Tepenin yüksekliği.')]},
+    {en: 'Find the $x$-coordinate of the point of inflexion of the graph of $f$.', tr: '$f$ grafiğinin büküm noktasının $x$’ini bul.', bil: fo1(k, T / 2), harfler: "x, f''", hedef: {s: 'x', v: T / 2, tur: 'tam'}, puan: [M('yol', 'ikinci türevi 0 yapmak'), son],
+      ipucu: ['Bükümde ikinci türev 0.', `$f''(x)=${cok(dd)}$`, `$${cok(dd)}=0$`], tuzak: [{v: -T / 2, m: 'Karşıya geçerken işaret değişir.', tur: 'isaret'}],
+      cozum: [c(`${cok(dd)}=0`, "$f''(x)=0$"), c(`x=${N(T / 2)}`, 'Tepe ile çukurun tam ortası.')]},
+    {en: 'Find the equation of $L$ in the form $y=mx+c$.', tr: '$L$’nin denklemini $y=mx+c$ biçiminde bul.', bil: X5.map(x => ({x, y: n * x + e, m: n, c: e, f: F, "f'": pf(d)})), harfler: "x, y, m, c, f, f'", hedef: {tur: 'denklem', bicim: 'y'}, puan: [M({v: n}, 'eğim'), son],
+      ipucu: ["Teğetin eğimi, o noktadaki türev: $f'(0)$.", `$f'(0)=${eksi(n)}$ ve $f(0)=${eksi(e)}$`, 'x = 0’daki yükseklik doğrudan c’dir.'], tuzak: [{tex: cok([n, 0]), m: `Doğru, $(0,\\ ${eksi(e)})$ noktasından geçmeli.`, tur: 'formul'}],
+      cozum: [c(`m=f'(0)=${eksi(n)}`, 'Eğim.'), c(`y=${L}`, `$f(0)=${eksi(e)}$: y eksenini orada kesiyor.`)]},
+    {en: `The line $L$ meets the graph of $f$ again at the point where $x=${N(m)}$. Find $A$, the area of the region enclosed by $L$ and the graph of $f$.`, tr: `$L$ doğrusu $f$ grafiğini $x=${N(m)}$ noktasında bir daha kesiyor. $L$ ile $f$ grafiğinin arasında kalan bölgenin alanını, $A$, bul.`, bil: {A: A0}, harfler: 'A, x', hedef: {s: 'A', v: A0, tur: 'tam'}, puan: [M('yol', 'üstteki eksi alttaki'), M({tex: `\\left[${teT(h)}\\right]_0^{${N(m)}}`}, 'ters türev'), son],
+      ipucu: ['Bu aralıkta doğru üstte. Üstteki eksi alttaki.', `$(${L})-(${cok(k)})=${cok(h)}$`, `$A=\\left[${teT(h)}\\right]_0^{${N(m)}}$`], tuzak: [{v: -A0, m: 'Alttakinden üsttekini çıkarmışsın. Alan artı olur.', tur: 'ters'}],
+      cozum: [c(`A=\\int_0^{${N(m)}}(${cok(h)})\\,dx`, 'Doğru eksi eğri; birinci dereceden terimler götürüyor.'), c(`A=\\left[${teT(h)}\\right]_0^{${N(m)}}`, 'Ters türev. Burada C gerekmez.'), c(`A=${A0 % 1 ? ks(Math.round(A0 * 4), 4) : N(A0)}`, 'Birim kare.')]}], V5)};
+}
+export const KASA5 = {halka: [['Göster ki', 'türev'], ['Tepe', 'yerel maksimum'], ['Büküm', 'ikinci türev'], ['Teğet', 'doğrunun denklemi'], ['Alan', 'belirli integral']], vize: V5, soru: kasa5,
+  giris: 'Gece yarısı. Bay Yuvarlak’ın beşinci ve son kasası, Paris’te bir çatı katının duvarında.', kapi: 'On bir şehirden çalınan bütün ′ işaretleri ve + C’ler burada.', mektup: 'Beş kasam da boş, stajyer. Değişimi okuyan birinden bir şey saklamak zormuş. Masada bir koltuk daha var; artık sormadan oturabilirsin. B. Y.', eksik: 'Son iki halka teğet ile alan istiyor.', yolcu: 'İşaretleri yolcula', yer: 'Paris, kasa'};

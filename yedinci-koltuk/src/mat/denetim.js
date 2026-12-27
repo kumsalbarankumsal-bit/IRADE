@@ -104,7 +104,9 @@ function teshis(b, W, soru) {
   // açı birimi: aynı satır öbür birimde doğruysa suç hesap makinesinin ayarında
   if (icinde(b, x => x.t === 'fn')) { const Z = W.map(w => ({...w, E: w.E.map(e => { const y = {...e}; if (y['°']) delete y['°']; else y['°'] = 1; return y; })})); if (dene(b, Z).d >= 1) return {tur: 'aci', id: b.c?.at(-1)?.id, derece: !!E0['°'], g: 0}; }
   const agir = icinde(b, x => ['int', 'bint', 'snr', 'tur'].includes(x.t)); let n = 0;
-  for (const d of duzeltmeler(b, E0)) { if (izin && !izin.includes(d.tur)) continue; const g = TUR[d.tur].p + (d.p || 0); if (en && en.g <= g) continue; if (agir && ++n > 260) break; if (dene(d.k, W).d >= 1) en = {...d, g}; }
+  // f''(π/4) = … satırında suç eşitliğin solunda aranmaz: orası sorudan kopya edilir
+  const sol = new Set(); if (b.t === 'bag' && b.c.length > 1 && b.o[0] === '=' && b.c[0].t === 'cag') gez(b.c[0], x => { sol.add(x.id); });
+  for (const d of duzeltmeler(b, E0)) { if ((izin && !izin.includes(d.tur)) || sol.has(d.id)) continue; const g = TUR[d.tur].p + (d.p || 0); if (en && en.g <= g) continue; if (agir && ++n > 260) break; if (dene(d.k, W).d >= 1) en = {...d, g}; }
   return en;
 }
 const isaretle = (b, h) => { const k = kopya(b), v = {}; gez(k, x => { if (x.id !== h.id) return; if (h.terim != null && x.t === 'top') x.c[h.terim].v = 'hata'; else v[x.id] = 'hata'; }); return tex(k, {vurgu: v}); };

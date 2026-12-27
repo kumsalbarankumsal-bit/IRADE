@@ -48,7 +48,10 @@ export function akilliImlec(m, k, sablon = false) {
   // ln5/ln2: pay yalnız 5 değil, ln5. 5sin60°/7: pay çarpımın tamamı, hesap makinesindeki gibi
   if (k === '/') {
     let i = md.position, a = md.at(i), n = 0; const kisa = x => /^[\da-zA-Z.,]$/.test(x.value || '') || /^\\(?:theta|pi)$/.test(x.command || '') || (x.type === 'subsup' && (x.branch('superscript') || []).some(q => /circ|degree/.test(q.command || ''))) || (x.type === 'group' && x.body?.length === 2 && x.body[1].value === ','); while (a && a.type !== 'first' && n++ < 9 && kisa(a)) a = a.leftSibling;
-    const fn = x => /^\\(?:ln|log|sin|cos|tan)$/.test(x.command || ''); if (a && n > 0 && fn(a)) { let b = a; while (b.leftSibling && b.leftSibling.type !== 'first' && (kisa(b.leftSibling) || fn(b.leftSibling) || ['surd', 'genfrac', 'leftright', 'subsup'].includes(b.leftSibling.type))) b = b.leftSibling; const s = md.offsetOf(b.leftSibling); m.selection = {ranges: [[s, i]]}; m.insert('\\frac{#@}{#?}', {selectionMode: 'placeholder', focus: true}); return true; }
+    const fn = x => /^\\(?:ln|log|sin|cos|tan)$/.test(x.command || '');
+    // sinπ/2 ve cos2π/3: kesir açının kendisi, çarpımın tamamı değil
+    if (a && n > 0 && /^\\(?:sin|cos|tan)$/.test(a.command || '')) { let q = md.at(i), pi = false; while (q && q !== a) { if (q.command === '\\pi') pi = true; q = q.leftSibling; } if (pi) { m.selection = {ranges: [[md.offsetOf(a), i]]}; m.insert('\\frac{#@}{#?}', {selectionMode: 'placeholder', focus: true}); return true; } }
+    if (a && n > 0 && fn(a)) { let b = a; while (b.leftSibling && b.leftSibling.type !== 'first' && (kisa(b.leftSibling) || fn(b.leftSibling) || ['surd', 'genfrac', 'leftright', 'subsup'].includes(b.leftSibling.type))) b = b.leftSibling; const s = md.offsetOf(b.leftSibling); m.selection = {ranges: [[s, i]]}; m.insert('\\frac{#@}{#?}', {selectionMode: 'placeholder', focus: true}); return true; }
   }
   return false;
 }

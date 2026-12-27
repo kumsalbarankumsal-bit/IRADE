@@ -17,9 +17,10 @@ import {KitapcikEkran} from './ui/kitapcik.jsx';
 import {PasaportEkran} from './ui/pasaport.jsx';
 import {DosyaEkran} from './ui/dosya.jsx';
 import {AcilisEkran} from './ui/acilis.jsx';
+import {KapanisEkran} from './ui/kapanis.jsx';
 import {AyarEkran, GunKipi} from './ui/ayar.jsx';
 
-const EKRAN = {vaka: VakaEkran, kure: KureEkran, seans: SeansEkran, telgraf: TelgrafEkran, var: VarEkran, disli: DisliEkran, soygun: SoygunEkran, radar: RadarEkran, kitapcik: KitapcikEkran, pasaport: PasaportEkran, dosya: DosyaEkran, acilis: AcilisEkran, ayar: AyarEkran};
+const EKRAN = {vaka: VakaEkran, kure: KureEkran, seans: SeansEkran, telgraf: TelgrafEkran, var: VarEkran, disli: DisliEkran, soygun: SoygunEkran, radar: RadarEkran, kitapcik: KitapcikEkran, pasaport: PasaportEkran, dosya: DosyaEkran, acilis: AcilisEkran, kapanis: KapanisEkran, ayar: AyarEkran};
 // Ekran değişirken giden ekran kısa bir süre daha durur: o sırada basılan tuş ona gitmesin
 let gidiyor = 0;
 addEventListener('keydown', e => { if (performance.now() < gidiyor && !e.metaKey && !e.ctrlKey && (e.key === 'Escape' || !e.target.closest?.('math-field,input,textarea,[contenteditable]'))) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
