@@ -13,7 +13,11 @@ export let motor = null;
 export function motorKur(tuval) { motor = new Motor(tuval, {yalin: depo.al().ayar.yalin}); for (const [k, f] of Object.entries({kure: kureKur, salon: salonKur, kasa: kasaKur, disli: disliKur, saha: sahaKur, telgrafhane: telgrafhaneKur, ...VAKA_SAHNE})) motor.ekle(k, f); return motor; }
 /** Ekran durumu: rota = {ad, ...} */
 export const ekran = depoKur({rota: {ad: 'yukle'}, seans: null, kart: null, bildirim: null});
-export const git = rota => ekran.yaz({rota: typeof rota === 'string' ? {ad: rota} : rota});
+/** Rotanın adı: ekran bununla ayırt edilir */
+export const yerAdi = r => r.ad + (r.kod || '');
+let sonGit = -1e9;
+/** Aynı yere arka arkaya gidilmez: çift tık ikinci bir yolculuk başlatmaz */
+export const git = rota => { const r = typeof rota === 'string' ? {ad: rota} : rota, t = performance.now(); if (t - sonGit < 700 && yerAdi(r) === yerAdi(ekran.al().rota)) return; sonGit = t; ekran.yaz({rota: r}); };
 export async function sahneye(ad, o = {}) { if (!motor) return; const y = await motor.git(ad, o); return y; }
 export const api = () => motor?.sahne?.api;
 /** Panel açıkken sahneyi boş alana ortala */

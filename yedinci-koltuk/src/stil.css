@@ -16,7 +16,7 @@ html,body{height:100%;background:#07040b;overflow:hidden;color:var(--kagit);font
 button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--vv);outline-offset:3px}
 #dunya{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#kok{position:fixed;inset:0;pointer-events:none}#kok>*{pointer-events:none}#kok button,#kok input,#kok textarea,#kok math-field,#kok .pe{pointer-events:auto}
+#kok{position:fixed;inset:0;pointer-events:none}#kok>*{pointer-events:none}#kok button,#kok input,#kok textarea,#kok math-field,#kok .pe{pointer-events:auto}#kok .gider,#kok .gider *{pointer-events:none!important}
 .surukle-bar{position:fixed;top:0;left:0;right:0;height:30px;-webkit-app-region:drag;z-index:90}
 .tx{white-space:nowrap}.tx .katex{font-size:1.13em}.nb{white-space:nowrap}.morf{position:relative;display:inline-block}.hy{position:absolute;inset:0;pointer-events:none}.hy i{position:absolute;left:0;top:0;transform-origin:0 0;white-space:nowrap;will-change:transform}
 .katex .hata{color:var(--kalem)}.katex .yes{color:var(--yesil)}.katex-display{margin:0}

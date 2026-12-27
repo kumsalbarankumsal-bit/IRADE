@@ -1,6 +1,6 @@
 // Vaka oynatıcı: film, keşif, belge, itiraz, ad, çözüm, imza, sınav ve vize
 import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
-import {motion, AnimatePresence, gsap, Evrak, Dg, Ana, Surgu, Anahtar, Damga, Alty, Akan, useTus, sicrat, giyos, useSigdir} from './parca.jsx';
+import {motion, AnimatePresence, gsap, Evrak, Dg, Ana, Surgu, Anahtar, Damga, Alty, Akan, useTus, useIsPresent, sicrat, giyos, useSigdir} from './parca.jsx';
 import {Tex, Metin, Morf, texHtml} from './tex.jsx';
 import {Karalama} from './karalama.jsx';
 import {Satir, useLambaTusu, KIS} from './satir.jsx';
@@ -9,7 +9,7 @@ import {SEHIR} from '../veri/sehirler.js';
 import {SEZON} from '../veri/sezon.js';
 import {soruUret, SORULAR} from '../veri/sorular.js';
 import {sayiTex, trSayi} from '../mat/ifade.js';
-import {motor, sahneye, api, kaydir, sars, onHazir, git, ekran} from './yonetmen.js';
+import {motor, sahneye, api, kaydir, sars, onHazir, git, ekran, yerAdi} from './yonetmen.js';
 import {depo, kartAc, tohumAl, say, kanitEkle, hemenKaydet} from '../depo.js';
 import {ses, muzik} from '../ses.js';
 
@@ -19,19 +19,20 @@ const Bant = ({v, i, n, sag}) => <div className="bant"><span><b>{v.yer}</b>{v.ta
 
 /* ---------- film ---------- */
 export function Film({kare, bitti, gecilir = true, otomatik = true}) {
-  const [i, setI] = useState(0), k = kare[i], cz = useRef(), sayac = useRef();
+  const [i, setI] = useState(0), k = kare[i], cz = useRef(), sayac = useRef(), burada = useIsPresent(), acikMi = useRef(true); acikMi.current = burada;
   // ekran değişirken film bir süre daha ekranda durur: artık sahneye karışmasın
-  const yol = useRef(ekran.al().rota), bitik = () => ekran.al().rota !== yol.current;
+  const yol = useRef(ekran.al().rota), bitik = () => !acikMi.current || yerAdi(ekran.al().rota) !== yerAdi(yol.current);
+  useEffect(() => { if (!burada) sayac.current?.kill(); }, [burada]);
   const ir = useRef(0); ir.current = i; const ileri = useCallback(() => { if (bitik()) return; ses.tik(1.3); if (ir.current + 1 >= kare.length) bitti(); else setI(ir.current + 1); }, [kare, bitti]);
   useEffect(() => { if (bitik()) return; cagir(k.f); k.ses && ses[k.ses]?.(); const sure = k.sure || 2.6 + k.s.length * .062 + (k.evrak ? 1.8 : 0); if (otomatik) { sayac.current = gsap.fromTo(cz.current, {scaleX: 0}, {scaleX: 1, duration: sure, ease: 'none', onComplete: ileri}); } return () => sayac.current?.kill(); }, [i]);
   useTus(ileri, ['Enter', ' ', 'ArrowRight']); useTus(() => i > 0 && setI(i - 1), ['ArrowLeft']);
-  return <motion.div className="pe" style={{position: 'fixed', inset: 0, zIndex: 3, cursor: 'pointer'}} onClick={ileri} initial={{opacity: 1}} exit={{opacity: 0, transition: {duration: .3}}}>
+  return <motion.div className={burada ? 'pe' : 'pe gider'} style={{position: 'fixed', inset: 0, zIndex: 3, cursor: 'pointer'}} onClick={ileri} initial={{opacity: 1}} exit={{opacity: 0, transition: {duration: .3}}}>
     <motion.div className="bant3 u" initial={{y: '-100%'}} animate={{y: 0}} exit={{y: '-100%'}} transition={{duration: .8, ease: [.3, .7, .2, 1]}} /><motion.div className="bant3 a" initial={{y: '100%'}} animate={{y: 0}} exit={{y: '100%'}} transition={{duration: .8, ease: [.3, .7, .2, 1]}} />
     <AnimatePresence>{k.evrak && <motion.div className="pusula" key="p" initial={{y: -260, x: '-50%', rotate: -14, opacity: 0}} animate={{y: 0, x: '-50%', rotate: -2.2, opacity: 1}} exit={{y: -120, x: '-50%', rotate: 9, opacity: 0}} transition={{type: 'spring', stiffness: 150, damping: 15}}><Morf t={k.evrak} /></motion.div>}</AnimatePresence>
     <AnimatePresence mode="wait">{k.ust && <motion.div className="fust" key={'u' + i} exit={{opacity: 0, transition: {duration: .25}}}>{k.ust}</motion.div>}</AnimatePresence>
     <div className="alty" key={i} aria-live="polite"><Alty s={k.s} /></div>
     <div className="devam"><span>{i + 1} / {kare.length}</span><span className="cz"><i ref={cz} style={{transform: 'scaleX(0)'}} /></span><span>Devam için tıkla</span></div>
-    {gecilir && <button className="atla" onClick={e => { e.stopPropagation(); bitti(); }}>Filmi geç</button>}</motion.div>;
+    {gecilir && <button className="atla" onClick={e => { e.stopPropagation(); if (!bitik()) bitti(); }}>Filmi geç</button>}</motion.div>;
 }
 /* ---------- keşif ---------- */
 function Kesif({a, bitti, bant}) {
@@ -112,7 +113,7 @@ export function SinavKagidi({id, tohum, bitti, bant, dugme = 'Devam', kimlik, ge
 }
 function Karne({r, q}) { const dk = r.sn / 60, hedef = q.puanTop * 1.125, k = useRef(); useEffect(() => { const t = setTimeout(() => { const a = k.current?.closest('.ak'); a?.scrollTo({top: a.scrollHeight, behavior: 'smooth'}); }, 340); return () => clearTimeout(t); }, []); return <motion.div ref={k} initial={{opacity: 0, y: 18}} animate={{opacity: 1, y: 0}} style={{margin: '22px 0 6px', padding: '16px 0 4px', borderTop: '1.5px solid var(--mur)', position: 'relative', minHeight: 112}}><div style={{font: '600 44px/1 var(--bas)', color: 'var(--bordo)'}}>{r.al}<span style={{fontSize: 24}}> / {r.top}</span></div><p style={{marginTop: 8, maxWidth: 430}}>{r.al === r.top ? 'Bütün puanlar senin.' : r.al > r.top / 2 ? 'Kalan puanın nereden kaçtığı VAR odasında kayıtlı.' : 'Kaçan puanlar kayıtlı. Aynı sorunun başka sayılısı geri gelecek.'} <span className="soluk">{trSayi(dk, 1)} dakikada çözdün; sınavda buna {trSayi(hedef, 1)} dakikan var.</span></p><Damga tur="daire" w={104} yazi={`${r.al}/${r.top}`} alt="puan" stil={{right: 4, top: 10}} gecik={.3} r={r.al === r.top ? 'var(--yesil)' : 'var(--bordo)'} /></motion.div>; }
 function Sinav({v, bitti, bant}) { const ks = useMemo(() => { const l = SORULAR.filter(s => s.konu === v.kod), k = l.filter(x => x.zorluk === 1), z = l.filter(x => x.zorluk > 1), n = depo.al().tohum; return [k[n % Math.max(1, k.length)] || l[0], z[n % Math.max(1, z.length)] || l.at(-1)].map(x => ({id: x.id, tohum: tohumAl()})); }, []), [i, setI] = useState(0), R = useRef([]); useEffect(() => { muzik.katman(1); }, [i]);
-  return <SinavKagidi key={i} {...ks[i]} kimlik={{vaka: v.kod}} dugme={i ? 'Vizeyi al' : 'İkinci soru'} bant={<Bant v={v} sag={<span>Sınav kâğıdı, soru {i + 1} / 2</span>} />} bitti={r => { R.current.push(r); i ? bitti(R.current) : setI(1); }} />;
+  return <SinavKagidi key={i} {...ks[i]} kimlik={{vaka: v.kod}} dugme={i ? 'Vizeyi al' : 'İkinci soru'} bant={<Bant v={v} sag={<span>Sınav kâğıdı, soru {i + 1} / 2</span>} />} bitti={r => { if (R.current.length > i) return; R.current.push(r); i ? bitti(R.current) : setI(1); }} />;
 }
 /* ---------- vize ---------- */
 function Vize({v, sonuc, cik}) {
@@ -132,12 +133,12 @@ export function VakaEkran({kod, bastan}) {
   const v = VAKA[kod], n = v.adimlar.length, ilk = bastan || depo.al().vaka[kod]?.bitti ? 0 : Math.min(n - 1, depo.al().vaka[kod]?.adim || 0), [i, setI] = useState(ilk), [sonuc, setSonuc] = useState(null), [hazir, setHazir] = useState(false), a = v.adimlar[i], t0 = useRef(performance.now());
   useEffect(() => { let c = false; muzik.basla(VAKALAR.indexOf(v), 0); const r = ekran.al().rota; sahneye(kod, {nokta: r.nokta, murekkep: v.m, sure: r.nokta ? 1.8 : 1.4}).then(() => {}); sar(v, ilk); setHazir(true); return () => { c = true; muzik.dur(); say({sn: Math.min(3600, Math.round((performance.now() - t0.current) / 1000))}); hemenKaydet(); }; }, [kod]);
   useEffect(() => { if (!hazir) return; kaydir(a.tur !== 'film' && !sonuc || !!sonuc, 1.2, sonuc ? 690 : a.tur === 'sinav' ? Math.min(790, innerWidth) : 530, a.tur === 'film' && !sonuc ? v.filmY ?? .055 : 0, a.tur === 'film' && !sonuc && v.sezon ? v.film || {x: .04, z: 1.12, y: .07} : null); depo.yaz(d => ({vaka: {...d.vaka, [kod]: {...d.vaka[kod], adim: d.vaka[kod]?.bitti ? 0 : i}}})); }, [i, hazir, sonuc]);
-  const ileri = useCallback(() => setI(x => Math.min(n - 1, x + 1)), [n]);
+  const ileri = k => setI(x => x === k ? Math.min(n - 1, x + 1) : x); // her adım yalnız kendi sırasından ilerler
   useEffect(() => { const g = e => { if (e.key === 'Escape') git({ad: 'kure', gelen: kod}); }; addEventListener('keydown', g); return () => removeEventListener('keydown', g); }, []);
   if (!hazir) return null; const bant = <Bant v={v} i={i} n={n} />, X = TUR[a.tur];
   const bitir = r => { const al = r.reduce((q, x) => q + x.al, 0), top = r.reduce((q, x) => q + x.top, 0); depo.yaz(d => ({vaka: {...d.vaka, [kod]: {...d.vaka[kod], bitti: d.vaka[kod]?.bitti || Date.now(), puan: al / top, adim: 0}}})); setSonuc(r); };
-  return <><div className="sahne3"><AnimatePresence>{sonuc ? <Vize key="vize" v={v} sonuc={sonuc} cik={k => git({ad: 'kure', gelen: kod, sonraki: k, yeni: true})} /> : a.tur === 'film' ? null : a.tur === 'sinav' ? <Sinav key="sinav" v={v} bitti={bitir} /> : <X key={i} a={a} v={v} kod={kod} bitti={ileri} bant={bant} />}</AnimatePresence></div>
-    <AnimatePresence>{a.tur === 'film' && !sonuc && <Film key={'f' + i} kare={a.kare} bitti={ileri} />}</AnimatePresence>
+  return <><div className="sahne3"><AnimatePresence>{sonuc ? <Vize key="vize" v={v} sonuc={sonuc} cik={k => git({ad: 'kure', gelen: kod, sonraki: k, yeni: true})} /> : a.tur === 'film' ? null : a.tur === 'sinav' ? <Sinav key="sinav" v={v} bitti={bitir} /> : <X key={i} a={a} v={v} kod={kod} bitti={() => ileri(i)} bant={bant} />}</AnimatePresence></div>
+    <AnimatePresence>{a.tur === 'film' && !sonuc && <Film key={'f' + i} kare={a.kare} bitti={() => ileri(i)} />}</AnimatePresence>
     {!sonuc && a.tur !== 'film' && <div className="vkc"><button className="bag2" onClick={() => git({ad: 'kure', gelen: kod})}>Haritaya dön <kbd>Esc</kbd></button>{i > 0 && a.tur !== 'sinav' && <button className="bag2" onClick={() => { sar(v, i - 1); setI(i - 1); }}>Önceki belge</button>}</div>}</>;
 }
 export {Bant, cagir};

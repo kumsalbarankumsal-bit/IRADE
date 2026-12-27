@@ -122,7 +122,7 @@ export function kureKur(motor) {
     sec(i) { if (sec === i) return; if (sec >= 0) sc[sec] = 0; sec = i; const S = yuz.uniforms.uSec.value; if (i >= 0) { sc[i] = 1; S.x = yp[i].x; S.y = yp[i].y; S.z = yp[i].z; S.w = 1; } else S.w = 0; ng.attributes.sc.needsUpdate = true; },
     don(lo, la, sure = 1.6, ease = 'power3.inOut') { gsap.killTweensOf(bak); hiz.lo = hiz.la = 0; let h = ((lo - bak.lo + 540) % 360) - 180; return gsap.to(bak, {lo: bak.lo + h, la: Math.max(-70, Math.min(70, la)), duration: sure, ease}); },
     sehreDon(i, sure) { return api.don(SEHIRLER[i].lon, SEHIRLER[i].lat, sure); },
-    yakin(z, sure = 1.6, ease = 'power3.inOut') { return gsap.to(zoom, {v: z, duration: sure, ease}); },
+    yakin(z, sure = 1.6, ease = 'power3.inOut') { gsap.killTweensOf(zoom); return gsap.to(zoom, {v: z, duration: sure, ease}); },
     kilitle(v) { kilit = v; },
     rotaCiz(ciftler, {anim = true, r = '#c9f7df'} = {}) { rota.children.slice().forEach(c => { c.geometry.dispose(); rota.remove(c); }); ciftler.forEach(([a, b], j) => { const m = yay(yp[a], yp[b], {r}); rota.add(m); if (anim) gsap.to(m.material.uniforms.uYol, {value: 1, duration: 1.6, delay: j * .16, ease: 'power2.inOut'}); else m.material.uniforms.uYol.value = 1; }); },
     /** Kuyruklu yıldız a’dan b’ye gider; indikten kal saniye sonra izi geri sarılıp silinir */
