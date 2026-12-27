@@ -22,6 +22,8 @@ export async function depoAc() { let s = null; try { s = ANA?.oku ? await ANA.ok
 
 const simdi = () => Date.now();
 export const bugun = () => dayKey(simdi());
+/** Cumartesi: sınav provası günü. Bugün bir kâğıt bitirildiyse iş tamam */
+export const provaGunu = d => new Date(simdi()).getDay() === 6 && !d.sinav.acik && !d.sinav.kayit.some(k => dayKey(k.bitis) === bugun());
 /** Günlük sayaçlar */
 export function say(o) { depo.yaz(d => { const k = bugun(), g = d.gun[k] || {sn: 0, soru: 0, dogru: 0, satir: 0}; const y = {...g}; for (const a in o) y[a] = (y[a] || 0) + o[a]; return {gun: {...d.gun, [k]: y}}; }); }
 /** Konu kanıtı: a doğru puan, b kaçan puan. Ağırlık: sınav 1, rehberli .35, hız .12 */

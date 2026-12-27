@@ -6,7 +6,7 @@ import {SEHIRLER, SEHIR, ALAN} from '../veri/sehirler.js';
 import {KOLTUK} from '../veri/koltuklar.js';
 import {VAKALAR, VAKA} from '../veri/vakalar.js';
 import {SEZON} from '../veri/sezon.js';
-import {depo, bekleyenHata, bugun, gelenKartlar, guc, kasaAl} from '../depo.js';
+import {depo, bekleyenHata, bugun, provaGunu, gelenKartlar, guc, kasaAl} from '../depo.js';
 import {KONU_KART} from '../veri/kartlar.js';
 import {radar, kalanGun, iaGun} from '../radar.js';
 import {halkalar} from './soygun.jsx';
@@ -56,7 +56,7 @@ function Harita({gelen, sonraki, yeni, final}) {
       : <motion.aside className="gorev" key={'k' + Z.i} initial={{y: 40, opacity: 0}} animate={{y: 0, opacity: 1}} exit={{opacity: 0}}><Bitis d={d} Z={Z} KS={KS} otur={otur} /></motion.aside>}</AnimatePresence>
     <Muhur k={k} setK={setK} basla={basla} />
     <button className="ayrd" onClick={() => git('ayar')} aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" strokeWidth="1.6" /><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>Ayarlar</button>
-    <nav className="dil" aria-label="Bölümler">{[['sinav', 'Sınav salonu', d.sinav.acik ? 'yarım kâğıt var' : d.sinav.kayit.length ? `son kâğıt ${d.sinav.kayit[0].al} / ${d.sinav.kayit[0].top}` : 'Paper 1 ve 2'], ['pasaport', 'Pasaport', `${vizeler} vize`], ['kitapcik', 'Kitapçık', gelenKartlar(d).length ? `${gelenKartlar(d).length} kart bekliyor` : "kart yok"], ['disli', 'Dişli odası', `${Object.values(d.disli).filter(x => x >= 1).length} / 14 dişli`], ['var', 'VAR odası', bek ? `${bek} pozisyon` : 'boş'], ['telgraf', 'Telgraf', d.telgraf.son === bugun() ? 'bugünkü çözüldü' : 'yeni telgraf'], ['soygun', 'Kasa', KS.acildi ? 'açıldı' : `${halkalar(d).filter(Boolean).length} / 5 halka`]].map(([ad, t, alt], i) => <motion.button key={ad} className={(ad === 'sinav' && d.sinav.acik) || (ad === 'var' && bek) || (ad === 'telgraf' && d.telgraf.son !== bugun()) ? 'cg' : ''} initial={{x: 160}} animate={{x: 26, transition: {delay: .6 + i * .06, type: 'spring', stiffness: 190, damping: 20}}} whileHover={{x: 0}} onClick={() => { ses.kagit(); git(ad); }}>{t}<small>{alt}</small></motion.button>)}</nav>
+    <nav className="dil" aria-label="Bölümler">{[['sinav', 'Sınav salonu', d.sinav.acik ? 'yarım kâğıt var' : provaGunu(d) ? 'cumartesi provası' : d.sinav.kayit.length ? `son kâğıt ${d.sinav.kayit[0].al} / ${d.sinav.kayit[0].top}` : 'Paper 1 ve 2'], ['pasaport', 'Pasaport', `${vizeler} vize`], ['kitapcik', 'Kitapçık', gelenKartlar(d).length ? `${gelenKartlar(d).length} kart bekliyor` : "kart yok"], ['disli', 'Dişli odası', `${Object.values(d.disli).filter(x => x >= 1).length} / 14 dişli`], ['var', 'VAR odası', bek ? `${bek} pozisyon` : 'boş'], ['telgraf', 'Telgraf', d.telgraf.son === bugun() ? 'bugünkü çözüldü' : 'yeni telgraf'], ['soygun', 'Kasa', KS.acildi ? 'açıldı' : `${halkalar(d).filter(Boolean).length} / 5 halka`]].map(([ad, t, alt], i) => <motion.button key={ad} className={(ad === 'sinav' && (d.sinav.acik || provaGunu(d))) || (ad === 'var' && bek) || (ad === 'telgraf' && d.telgraf.son !== bugun()) ? 'cg' : ''} initial={{x: 160}} animate={{x: 26, transition: {delay: .6 + i * .06, type: 'spring', stiffness: 190, damping: 20}}} whileHover={{x: 0}} onClick={() => { ses.kagit(); git(ad); }}>{t}<small>{alt}</small></motion.button>)}</nav>
   </motion.div>;
 }
 

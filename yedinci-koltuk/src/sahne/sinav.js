@@ -101,7 +101,7 @@ export function sinavKur(motor) {
   { const g = birlestir([[B(1.16, .02, .13), [-.06, .01, -.06]], [C(.008, .008, .26, 8), [-.55, .14, -.14], [-.32, 0, 0]], [C(.008, .008, .26, 8), [.43, .14, -.18], [-.32, 0, 0]], [C(.007, .007, 1.0, 8), [-.06, .255, -.20], [0, .04, Math.PI / 2]]]); s.aski = new THREE.Mesh(g, pr); MA.add(s.aski); }
 
   /* ---------- Hareket ---------- */
-  const D = {gorunum: 'menu', oran: 0, kad: 0, sec: 0}, KAM = {
+  const NO = new THREE.Vector2(), IS = new THREE.Raycaster(), D = {gorunum: 'menu', oran: 0, kad: 0, sec: 0, uz: 0}, KAM = {
     menu: {p: [.02, 1.66, 4.3], b: [-.04, 1.18, .4], fov: 38}, zarf: {p: [0, 1.34, 3.55], b: [-.05, .98, 1.4], fov: 36}, giris: {p: [0, 5.4, 8.6], b: [0, 4.2, -20], fov: 46}, yurus: {p: [-1.75, 1.75, -4], b: [-.6, 3.4, -27], fov: 46}, yan: {p: [6.6, 3.1, -3], b: [-8.6, 2.5, -13], fov: 48},
     sinav: {p: [0, 2.45, 5.2], b: [0, 4.75, -27], fov: 33}, saat: {p: [0, 6.1, -14.5], b: [0, 7.2, -27], fov: 34}, not: {p: [0, 6.6, -13.6], b: [0, 6.7, -27], fov: 37}, sancak: {p: [-6.9, 3.6, -9.8], b: [8.6, 4.5, -11.2], fov: 56}, sancakU: {p: [-4.4, 3.2, 2.2], b: [8.4, 4.6, -11.5], fov: 44}, topla: {p: [3.4, 4.6, -9], b: [-1.2, 1.2, -25], fov: 48}, gozetmen: {p: [.4, 1.7, -6.4], b: [1.75, 1.2, -12], fov: 36}};
   const guneş = o => { const el2 = (27 + 25 * o) * Math.PI / 180, az = (-20 + 46 * o) * Math.PI / 180; uSun.value.set(-Math.cos(el2) * Math.cos(az), Math.sin(el2), -Math.cos(el2) * Math.sin(az)).normalize(); }; guneş(0); dkCiz(90);
@@ -109,6 +109,10 @@ export function sinavKur(motor) {
     bak(ad, sure = 1.8, ease = 'power3.inOut') { D.gorunum = ad; const k = KAM[ad]; return sure < .05 ? s.rig.kes(k) : s.rig.git(k, sure, ease); },
     /** Menüde bir zarfı öne al (0: ikisi de yerinde) */
     sec(k) { if (D.sec === k) return; D.sec = k; ZR.forEach(z => { const o = z.k === k; gsap.to(z.g.position, {x: z.ev[0], y: z.ev[1] + (o ? .075 : 0), z: z.ev[2] + (o ? .10 : 0), duration: .7, ease: o ? 'back.out(1.7)' : 'power2.out', overwrite: 'auto'}); gsap.to(z.g.rotation, {x: z.ev[3] + (o ? .20 : 0), y: z.ev[4] * (o ? .35 : 1), duration: .7, ease: 'power2.out', overwrite: 'auto'}); }); },
+    /** Ekrandaki noktada hangi zarf var? 0: hiçbiri */
+    zarf(x, y) { NO.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); IS.setFromCamera(NO, s.kamera); let en = 1e9, k = 0; ZR.forEach(z => { const h = IS.intersectObject(z.g, true).find(q => q.object.isMesh && q.object.visible); if (h && h.distance < en) { en = h.distance; k = z.k; } }); return k; },
+    /** İmleç altındaki zarf hafifçe oynar */
+    uzeri(k) { if (D.uz === k) return; D.uz = k; ZR.forEach(z => gsap.to(z.g.rotation, {z: z.k === k ? (z.k === 1 ? .055 : -.055) : 0, duration: .5, ease: 'back.out(3)'})); },
     /** Mührü kır, kâğıtları çıkar, kitapçık masaya düşsün. Süre: yaklaşık 3,4 sn */
     ac(k, ses = {}) { const z = ZR[k - 1], o = ZR[2 - k], T = gsap.timeline(); [z, o].forEach(q => gsap.killTweensOf([q.g.position, q.g.rotation])); T.to(o.g.position, {y: -.6, z: -.5, duration: .7, ease: 'power2.in'}, 0).to(s.aski.position, {y: -.6, duration: .6, ease: 'power2.in'}, .15);
       T.to(z.g.position, {x: -.02, y: .30, z: .34, duration: .95, ease: 'power3.inOut'}, .1).to(z.g.rotation, {x: -.16, y: 0, z: 0, duration: .95, ease: 'power3.inOut'}, .1); T.call(() => ses.kir?.(), null, 1.18); z.mu.forEach((q, i) => { T.to(q.position, {x: (i ? 1 : -1) * -.09, y: i ? -.5 : -.42, z: .22, duration: .85, ease: 'power1.in'}, 1.2).to(q.rotation, {x: 3 + i, z: (i ? 1 : -1) * 2.4, duration: .85, ease: 'none'}, 1.2); });

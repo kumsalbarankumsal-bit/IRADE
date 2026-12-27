@@ -11,8 +11,9 @@ import {ses} from '../ses.js';
 
 /** Bir tipin yeri: puanın en çok geldiği konu alanı */
 const YER = () => IB.map(s => ({s, o: olcu(s.id)}));
-export function Dolap({alan, kapat}) {
-  const T = useMemo(YER, []), D = depo.kullan(d => d.sinav.dolap || {}), A = motor.al('sinav').api, [al, setAl] = useState(alan ?? depo.al().sezon ?? 0), [kg, setKg] = useState(0), [bl, setBl] = useState(''), [ac, setAc] = useState(null);
+export function Dolap({alan, ilk, kapat}) {
+  const T = useMemo(YER, []), D = depo.kullan(d => d.sinav.dolap || {}), A = motor.al('sinav').api, [al, setAl] = useState(alan ?? depo.al().sezon ?? 0), [kg, setKg] = useState(0), [bl, setBl] = useState(''), [ac, setAc] = useState(() => ilk ? {id: ilk, tohum: tohumAl()} : null);
+  useEffect(() => { if (ilk) kaydir(true, 1.2, Math.min(790, innerWidth)); }, []);
   const L = T.filter(x => x.o.ana === al && (!kg || x.s.ib.kagit === kg) && (!bl || x.s.ib.bolum === bl)).sort((a, b) => a.s.ib.bolum.localeCompare(b.s.ib.bolum) || a.s.zorluk - b.s.zorluk || a.o.top - b.o.top);
   // Sancaklar: dolaptaki tiplerin ne kadarı denendi, en iyi sonuçla
   useEffect(() => { A.sancak(ALAN.map((_, i) => { const l = T.filter(x => x.o.ana === i); return {al: l.reduce((t, x) => t + (D[x.s.id]?.en || 0), 0), top: l.reduce((t, x) => t + x.o.top, 0)}; }), 1.2); }, [D]);

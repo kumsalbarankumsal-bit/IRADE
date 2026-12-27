@@ -8,6 +8,7 @@ import {Sekil} from './sekil.jsx';
 import {Karalama} from './karalama.jsx';
 import {Film} from './vaka.jsx';
 import {Dolap} from './dolap.jsx';
+import {SinavDili} from './dil.jsx';
 import {Kagidim} from './kagidim.jsx';
 import {KagitResmi} from './kagitresmi.jsx';
 import {motor, sahneye, git, kaydir, sars, bildir, ekran} from './yonetmen.js';
@@ -26,12 +27,12 @@ const saatYaz = t => new Date(t).toLocaleTimeString('tr-TR', {hour: '2-digit', m
 const kagitAd = k => k.ad || `Paper ${k.kagit}${k.tur === 'tam' ? '' : `, ${k.tur} bölümü`}`;
 
 /** Soru, sınavdaki dizilişiyle: numara, en yüksek puan, şıklar ve kenarda puanları */
-export function SoruYuz({q, no, l = 0, alt, vurgu}) {
+export function SoruYuz({q, no, l = 0, alt, vurgu, komut = true}) {
   if (q.kendi) return <><KagitResmi key={q.kendi.kutu ? 'k' : q.kendi.id} id={q.kendi.id} kutu={q.kendi.kutu} x={q.kendi.x} />{alt?.(q.parca[0], 0)}</>;
-  const cok = q.parca.length > 1, SK = x => x && <Sekil en s={x} not={<Lamba en="diagram not to scale" tr="şekil ölçekli değil" acik={l} />} />;
+  const cok = q.parca.length > 1, SK = x => x && <Sekil en s={x} not={<Lamba en="diagram not to scale" tr="şekil ölçekli değil" acik={l} komut={komut} />} />;
   return <div className="ibs"><div className="ibb"><b>{no}.</b><span>[Maximum mark: {q.puanTop}]</span></div>
-    {q.giris && <Lamba en={q.giris.en} tr={q.giris.tr} acik={l} />}{SK(q.sekil)}
-    {q.parca.map((p, j) => <div className={`ibp ${cok ? '' : 'tek'} ${vurgu === j ? 'vr' : ''}`} key={j}>{cok && <b className="ibh">({p.no || HARF[j]})</b>}<div className="ibi"><div className="ibm"><Lamba en={p.en} tr={p.tr} acik={l} /><span className="ibn">[{p.puan.length}]</span></div>{SK(p.sekil)}{alt?.(p, j)}</div></div>)}</div>;
+    {q.giris && <Lamba en={q.giris.en} tr={q.giris.tr} acik={l} komut={komut} />}{SK(q.sekil)}
+    {q.parca.map((p, j) => <div className={`ibp ${cok ? '' : 'tek'} ${vurgu === j ? 'vr' : ''}`} key={j}>{cok && <b className="ibh">({p.no || HARF[j]})</b>}<div className="ibi"><div className="ibm"><Lamba en={p.en} tr={p.tr} acik={l} komut={komut} /><span className="ibn">[{p.puan.length}]</span></div>{SK(p.sekil)}{alt?.(p, j)}</div></div>)}</div>;
 }
 /** Seçmeli satır: radyo düğmeleri */
 export function Secmeli({ad, l, v, degis, dar}) { return <div className={'svr ' + (dar ? 'dar' : '')} role="radiogroup" aria-label={ad}>{l.map(([k, t, alt]) => <button key={k} role="radio" aria-checked={v === k} className={v === k ? 's' : ''} onClick={() => { ses.tik(1.2); degis(k); }}><b>{t}</b>{alt && <small>{alt}</small>}</button>)}</div>; }
@@ -81,7 +82,7 @@ function Kagit({bitti, birak}) {
   const dolu = a => k.mod === 'ekran' ? soruAl(k.sorular[a]).parca.filter((p, b) => k.cevap[a + '.' + b]?.some(y => !y.c)).length / soruAl(k.sorular[a]).parca.length : (k.sure[a] || 0) > 5 ? Math.min(1, (k.sure[a] || 0) / (k.sorular[a].puan * DKP * 60)) : 0;
   return <><div className="sahne3"><Evrak sinif="kgt svk"><div className="bant"><span><b>{kagitAd(k)}</b></span><span>{okuma ? 'Okuma süresi: yazmak yok' : k.kagit === 1 ? 'Hesap makinesi yok' : 'Hesap makinesi gerekli'}</span></div>
       <div className="ak" ref={ak}><AnimatePresence mode="wait" initial={false}><motion.div key={i} initial={{opacity: 0, x: yon.current * 46, rotate: yon.current * .5}} animate={{opacity: 1, x: 0, rotate: 0, transition: {duration: .34, ease: [.2, .8, .2, 1]}}} exit={{opacity: 0, x: yon.current * -30, transition: {duration: .13}}}>
-        <SoruYuz q={q} no={i + 1} vurgu={ekr ? pj : -1} alt={ekr ? (p, j) => <Yazi p={p} q={q} hm={k.kagit === 2} L={k.cevap[i + '.' + j] || []} aktif={pj === j} sec={() => setPj(j)} degis={L => yaz({cevap: {...R.current.cevap, [i + '.' + j]: L}})} /> : null} /></motion.div></AnimatePresence></div>
+        <SoruYuz q={q} no={i + 1} komut={false} vurgu={ekr ? pj : -1} alt={ekr ? (p, j) => <Yazi p={p} q={q} hm={k.kagit === 2} L={k.cevap[i + '.' + j] || []} aktif={pj === j} sec={() => setPj(j)} degis={L => yaz({cevap: {...R.current.cevap, [i + '.' + j]: L}})} /> : null} /></motion.div></AnimatePresence></div>
       <div className="dip"><button className="bag" disabled={!i} style={{opacity: i ? 1 : .3}} onClick={() => gec(i - 1)}>Önceki</button>{okuma ? <Ana onClick={yazmaya} tus={['Enter']}>Yazmaya geç</Ana> : i < n - 1 ? <Dg bas onClick={() => gec(i + 1)}>Sonraki soru</Dg> : <Dg bas onClick={() => setSoz('bitir')}>Kâğıdı teslim et</Dg>}<button className="bag" aria-pressed={by} onClick={() => { ses.tik(by ? .8 : 1.6); yaz({bayrak: by ? k.bayrak.filter(x => x !== i) : [...k.bayrak, i]}); }}>{by ? 'Bayrağı kaldır' : 'Bayrak koy'}</button><span className="bosl" />{!okuma && innerWidth > 1120 && k.mod === 'ekran' && <button className="bag" aria-pressed={kr} onClick={() => { ses.kagit(); setKr(!kr); }}>Karalama</button>}{!okuma && i < n - 1 && <button className="bag" onClick={() => setSoz('bitir')}>Teslim et</button>}{okuma && <span className="kck soluk">{i < n - 1 ? 'Ok tuşlarıyla sayfa çevir' : 'Son soru'}</span>}</div></Evrak>
       {!okuma && k.mod === 'ekran' && <Karalama sinif="snv" acik={kr} kapat={() => setKr(false)} />}</div>
     <Sayac R={R} yan={kr && !okuma && k.mod === 'ekran'} gizli={gizli} degis={() => setGizli(!gizli)} /><PuanCetveli k={k} aktif={i} sec={gec} dolu={dolu} ip={gizli || okuma ? null : ip} />
@@ -166,9 +167,12 @@ function Arsiv({K, ac, kapat}) {
 }
 
 /* ================= Menü ================= */
-function Menu({basla, devam, dolap, kendi, arsiv, secim, setSecim}) {
+function Menu({basla, devam, dolap, kendi, arsiv, dil, secim, setSecim}) {
   const S = depo.kullan(d => d.sinav), a = S.acik, A = motor.al('sinav').api, [at, setAt] = useState(false), {kagit, tur, mod} = secim, set = o => setSecim({...secim, ...o});
   useEffect(() => { if (!a) A.sec(kagit); }, [kagit, a]);
+  // Zarflar da tıklanır
+  const sr = useRef(); sr.current = k => { ses.kagit(); set({kagit: k}); };
+  useEffect(() => { if (a) return; const c = motor.tuval, m = e => { const k = e.target === c ? A.zarf(e.clientX, e.clientY) : 0; if (k !== A.D.uz && k) ses.tik(1.2 + k * .15); A.uzeri(k); c.style.cursor = k ? 'pointer' : ''; }, t = e => { const k = e.target === c ? A.zarf(e.clientX, e.clientY) : 0; if (k) sr.current(k); }; addEventListener('pointermove', m); addEventListener('click', t); return () => { removeEventListener('pointermove', m); removeEventListener('click', t); A.uzeri(0); c.style.cursor = ''; }; }, [a]);
   const kal = a && Math.max(0, Math.round((a.dk * 60 - a.gecen.yazma) / 60)), T = TUR[tur], pn = tur === 'B' ? 'yaklaşık 42' : T.puan, dk = tur === 'B' ? 'yaklaşık 47' : Math.round(T.puan * DKP);
   return <Evrak key="m"><div className="bant"><span><b>Sınav salonu</b></span><span>{IB.length} soru tipi, her seferinde yeni sayılar</span></div>
     <div className="ak">{a ? <div className="yrm"><h2>Yarım kalan kâğıt</h2><p>{kagitAd(a)}: {a.asama === 'puan' ? 'yazman bitti, puanlaman kaldı.' : a.asama === 'okuma' ? 'okuma süresindeydin.' : <>soru {a.aktif + 1}’deydin, <b>{kal} dakikan</b> duruyor.</>}</p><div className="dip" style={{marginTop: 6}}><Ana onClick={devam}>{a.asama === 'puan' ? 'Puanlamaya geç' : 'Masaya dön'}</Ana><button className="bag" onClick={() => { if (!at) return setAt(true); ses.kagit(); sinavYaz({acik: null}); A.sifirla(); setAt(false); }}>{at ? 'Evet, at' : 'Bu kâğıdı at'}</button>{at && <span className="kck soluk">Geri gelmez.</span>}</div></div>
@@ -176,18 +180,18 @@ function Menu({basla, devam, dolap, kendi, arsiv, secim, setSecim}) {
         <h3 className="svb">Ne kadarı?</h3><Secmeli dar ad="Uzunluk" v={tur} degis={v => set({tur: v})} l={[['tam', 'Tam kâğıt', '80 puan, 90 dk'], ['A', 'A bölümü', '40 puan, 45 dk'], ['B', 'B bölümü', '3 uzun soru']]} />
         <h3 className="svb">Nasıl yazacaksın?</h3><Secmeli ad="Yazma biçimi" v={mod} degis={v => set({mod: v})} l={[['kagit', 'Kâğıt kalemle', 'en gerçeği: sorular burada, çözüm defterinde'], ['ekran', 'Burada', 'satır satır yazarsın, puanı ben okurum']]} />
         <p className="kck soluk" style={{marginTop: 14}}>{pn} puan, {dk} dakika. Önce beş dakika yalnız okursun. Sınav bitene kadar ipucu, denetim ve Türkçe yok; hepsi puanlama masasında açılır.</p></>}
-      <div className="svl"><button onClick={dolap}><b>Soru dolabı</b><small>Tek soru seç, lambayla ve ipucuyla çalış</small></button><button onClick={kendi}><b>Kendi kâğıdın</b><small>Elindeki PDF’i salona getir</small></button>{S.kayit.length > 0 && <button onClick={arsiv}><b>Eski kâğıtlar</b><small>{S.kayit.length} kâğıt, son sonuç {S.kayit[0].al}/{S.kayit[0].top}</small></button>}</div></div>
+      <div className="svl"><button onClick={dolap}><b>Soru dolabı</b><small>Tek soru seç, lambayla ve ipucuyla çalış</small></button><button onClick={kendi}><b>Kendi kâğıdın</b><small>Elindeki PDF’i salona getir</small></button><button onClick={dil}><b>Sınavın dili</b><small>Write down, Hence, Show that: ne istiyorlar?</small></button>{S.kayit.length > 0 && <button onClick={arsiv}><b>Eski kâğıtlar</b><small>{S.kayit.length} kâğıt, son sonuç {S.kayit[0].al}/{S.kayit[0].top}</small></button>}</div></div>
     {!a && <div className="dip"><Ana onClick={basla}>Mührü kır</Ana><span className="kck soluk">{mod === 'kagit' ? 'Defterini, kalemini ve saatini hazırla.' : 'Kâğıt kalem yanında dursun, yine de lazım olur.'}</span></div>}</Evrak>;
 }
 
 /* ================= Ekran ================= */
 export function SinavEkran({kisim}) {
-  const A = motor.al('sinav').api, [as, setAs] = useState(kisim || 'menu'), [sonuc, setSonuc] = useState(null), [alan, setAlan] = useState(null), z = useRef([]), sonra = (ms, f) => z.current.push(setTimeout(f, ms));
+  const A = motor.al('sinav').api, [as, setAs] = useState(kisim || 'menu'), [sonuc, setSonuc] = useState(null), [alan, setAlan] = useState(null), [tek, setTek] = useState(null), z = useRef([]), sonra = (ms, f) => z.current.push(setTimeout(f, ms));
   const [secim, setSecim] = useState(() => { const s = depo.al().sinav.secim, y = depo.al().sinav.kayit[0]; return s ? {...s, kagit: y?.kagit === 1 ? 2 : y ? 1 : s.kagit} : {kagit: 1, tur: 'tam', mod: 'kagit'}; });
   useEffect(() => { A.sifirla(); A.kur({kagit: 2, dk: 90}); A.gunes(.12); A.saat(0, 1, false); A.tahta([['Sınav salonu', 120], ['Sessizlik lütfen', 74]], 1.8); sahneye('sinav', {murekkep: '#ffe2ad', nokta: ekran.al().rota.nokta || [.8, .4]}); A.bak('menu', .01); muzik.dur(); const e = motor.uyku; return () => { z.current.forEach(clearTimeout); motor.uyku = e; kaydir(false, .8); }; }, []);
   useEffect(() => { motor.uyku = as === 'kagit' ? 62 : 29; if (as === 'menu') { A.sifirla(); A.bak('menu', 1.9); kaydir(true, 1.2, 530); A.tahta([['Sınav salonu', 120], ['Sessizlik lütfen', 74]], 1.2); A.gunes(.12); A.saat(0, 1, false); }
-    if (as === 'dolap') { A.bak('sancakU', 2.2); kaydir(true, 1.4, 760); } if (as === 'kendi') { A.bak('yan', 2.4); kaydir(true, 1.4, 760); } if (as === 'arsiv') { A.bak('gozetmen', 2.2); kaydir(true, 1.2, 530); } }, [as]);
-  useEffect(() => { if (!['menu', 'arsiv', 'sonuc'].includes(as)) return; const g = e => { if (e.key !== 'Escape') return; if (as === 'menu') git('kure'); else setAs('menu'); }; addEventListener('keydown', g); return () => removeEventListener('keydown', g); }, [as]);
+    if (as === 'dolap') { A.bak('sancakU', 2.2); kaydir(true, 1.4, tek ? en() : 760); } if (as === 'dil') { A.bak('gozetmen', 2.4); kaydir(true, 1.4, 760); } if (as === 'kendi') { A.bak('yan', 2.4); kaydir(true, 1.4, 760); } if (as === 'arsiv') { A.bak('gozetmen', 2.2); kaydir(true, 1.2, 530); } }, [as]);
+  useEffect(() => { if (!['menu', 'arsiv', 'sonuc', 'dil'].includes(as)) return; const g = e => { if (e.key !== 'Escape') return; if (as === 'menu') git('kure'); else setAs('menu'); }; addEventListener('keydown', g); return () => removeEventListener('keydown', g); }, [as]);
   const masaya = (sure = 1.8) => { const a = depo.al().sinav.acik; A.masada(); A.kur({kagit: a.kagit, dk: a.dk}); if (a.asama === 'puan') { puanla(sure); return; } A.saat(a.gecen.yazma, a.dk * 60, a.asama === 'yazma'); A.tahta(a.asama === 'yazma' ? [[kagitAd(a), 118], [`Kaldı ${Math.round((a.dk * 60 - a.gecen.yazma) / 60)} dakika`, 78]] : [[kagitAd(a), 118], ['Okuma süresi: beş dakika', 78]]); A.bak('sinav', sure); kaydir(true, sure * .8, en()); setAs('kagit'); };
   const basla = b => { const k = b ? kendiSinav(b) : yeniKagit(secim); if (!b) sinavYaz({secim}); A.kur({kagit: k.kagit, dk: k.dk}); kaydir(false, 1.2); setAs('film'); };
   const puanla = (sure = 2.2) => { A.kadran('not', 1.6); A.not(0, .01); A.bak('not', sure); kaydir(true, sure * .8, en()); A.tahta([['Puanlama', 118], ['M yöntem, A cevap, R gerekçe', 74]]); setAs('puan'); };
@@ -195,8 +199,9 @@ export function SinavEkran({kisim}) {
   const bitir = () => { const r = kagidiKapat(depo.al().sinav.acik); setSonuc({r, yeni: true}); kaydir(false, 1); setAs('hukum'); const N = notSonuc(r.al, r.top); A.bak('not', 1.6); A.not(0, .5); ses.gurle(1.2); sonra(900, () => A.not(N.yuzde, 2.2)); sonra(2900, () => { ses.damga(); sars(.7, .4); A.tahta([[`${r.al} / ${r.top}`, 150], [`${N.not} notu`, 92]], .9); }); sonra(5200, () => { A.bak('sancakU', 2.4); kaydir(true, 2, 760); setAs('sonuc'); }); };
   const k = depo.al().sinav.acik, FILM = k && [{f: a => a.bak('yurus', 4.4), s: `${kagitAd(k)}. ${k.dk} dakika, ${k.top} puan.`, sure: 4.2}, {f: a => { a.sec(k.kagit); a.bak('zarf', 2); }, s: k.kendi ? 'Bu zarfta senin getirdiğin kâğıt var. Salon, süre ve kurallar aynı.' : 'Zarfın mührü sağlam. Bu sayıları senden önce kimse görmedi.', sure: 4.4}, {f: a => { a.bak('zarf', .6); a.ac(k.kagit, {kir: () => { ses.damga(); sars(.35, .25); }, kagit: () => ses.kagit()}); }, s: 'You may open your paper.', sure: 3.8}];
   return <><AnimatePresence mode="wait">
-    {['menu', 'arsiv', 'sonuc'].includes(as) && <motion.div className="sahne3" key="k" exit={{opacity: 1}}><AnimatePresence mode="popLayout">
-      {as === 'menu' && <Menu key="menu" secim={secim} setSecim={setSecim} basla={() => basla()} devam={() => { const a = depo.al().sinav.acik; if (a.asama !== 'puan') sinavYaz({acik: {...a, ara: a.ara + (a.asama === 'yazma' ? 1 : 0)}}); masaya(); }} dolap={() => setAs('dolap')} kendi={() => setAs('kendi')} arsiv={() => setAs('arsiv')} />}
+    {['menu', 'arsiv', 'sonuc', 'dil'].includes(as) && <motion.div className="sahne3" key="k" exit={{opacity: 1}}><AnimatePresence mode="popLayout">
+      {as === 'menu' && <Menu key="menu" secim={secim} setSecim={setSecim} basla={() => basla()} devam={() => { const a = depo.al().sinav.acik; if (a.asama !== 'puan') sinavYaz({acik: {...a, ara: a.ara + (a.asama === 'yazma' ? 1 : 0)}}); masaya(); }} dolap={() => setAs('dolap')} kendi={() => setAs('kendi')} dil={() => { ses.kagit(); setAs('dil'); }} arsiv={() => setAs('arsiv')} />}
+      {as === 'dil' && <SinavDili key="dil" kapat={() => setAs('menu')} ac={id => { setTek(id); setAs('dolap'); }} />}
       {as === 'arsiv' && <Arsiv key="arsiv" K={depo.al().sinav.kayit} ac={r => { setSonuc({r}); A.kadran('not', 1); A.bak('sancakU', 2.2); kaydir(true, 1.6, 760); setAs('sonuc'); }} kapat={() => setAs('menu')} />}
       {as === 'sonuc' && sonuc && <Sonuc key="sonuc" {...sonuc} cik={() => setAs('menu')} dolap={i => { setAlan(i); A.sancak(null); setAs('dolap'); }} />}
     </AnimatePresence></motion.div>}
@@ -204,9 +209,9 @@ export function SinavEkran({kisim}) {
     {as === 'kagit' && <motion.div key="kg" exit={{opacity: 1}}><Kagit bitti={teslim} birak={() => { ses.kagit(); setAs('menu'); }} /></motion.div>}
     {as === 'dur' && <Film key="dur" kare={[{f: () => {}, s: 'Stop writing. Put your pen down.', sure: 3.4}, {f: () => {}, s: 'Kâğıtlar toplandı. Şimdi masanın öbür tarafındasın: puanı sen vereceksin.', sure: 5}]} bitti={() => puanla(2.4)} />}
     {as === 'puan' && <motion.div key="pn" exit={{opacity: 1}}><Puanlama bitti={bitir} birak={() => setAs('menu')} /></motion.div>}
-    {as === 'dolap' && <Dolap key="dolap" alan={alan} kapat={() => { setAlan(null); setAs('menu'); }} />}
+    {as === 'dolap' && <Dolap key="dolap" alan={alan} ilk={tek} kapat={() => { setAlan(null); setAs(tek ? 'dil' : 'menu'); setTek(null); }} />}
     {as === 'kendi' && <Kagidim key="kendi" kapat={() => setAs('menu')} basla={b => { if (!depo.al().sinav.acik) return basla(b); setAs('menu'); bildir('Önce yarım kalan kâğıdı bitir ya da at.'); }} />}
   </AnimatePresence>
-    {['menu', 'arsiv', 'sonuc'].includes(as) && <div className="vkc"><button className="bag2" onClick={() => as === 'menu' ? git('kure') : setAs('menu')}>{as === 'menu' ? 'Haritaya dön' : 'Salona dön'} <kbd>Esc</kbd></button></div>}</>;
+    {['menu', 'arsiv', 'sonuc', 'dil'].includes(as) && <div className="vkc"><button className="bag2" onClick={() => as === 'menu' ? git('kure') : setAs('menu')}>{as === 'menu' ? 'Haritaya dön' : 'Salona dön'} <kbd>Esc</kbd></button></div>}</>;
 }
 void SEHIR; void OKUMA;

@@ -27,7 +27,7 @@ export function Alan({alan, gonder, ilk = '', tuslar = [], odak = true, etiket =
     <div className="tuslar">{tuslar.map(t => <button key={t} onPointerDown={e => e.preventDefault()} onClick={() => { akilliImlec(r.current, TUS_KUR[t] || '', r.current._sab?.v); if (t === 'kesir') r.current._sab.v = true; r.current.executeCommand(['insert', TUS[t][1], {focus: true}]); ses.tik(1.2); }}>{TUS[t][0]}</button>)}</div></>;
 }
 /** İngilizce metin; lamba tutulan yerde Türkçesi parlar. Işığı Isik yönetir: kâğıttaki bütün bloklar aynı daireyi paylaşır. */
-export function Lamba({en, tr, acik}) { return <div className="uv"><div className="en" aria-hidden={acik === 2}><Metin t={en} en /></div><div className="tr" aria-hidden={!acik}><Metin t={tr} en /></div></div>; }
+export function Lamba({en, tr, acik, komut = true}) { return <div className="uv"><div className="en" aria-hidden={acik === 2}><Metin t={en} en komut={komut && acik !== 2} /></div><div className="tr" aria-hidden={!acik}><Metin t={tr} en /></div></div>; }
 /** ⌘L: satır yazarken de çalışan lamba kısayolu */
 export const KIS = /mac/i.test(navigator.platform) ? '⌘' : 'Ctrl ';
 export function useLambaTusu(setL) { useEffect(() => { const g = e => { if ((e.metaKey || e.ctrlKey) && !e.repeat && (e.key === 'l' || e.key === 'L')) { e.preventDefault(); e.stopPropagation(); ses.tik(1.6); setL(x => x === 1 ? 0 : 1); } }; addEventListener('keydown', g, true); return () => removeEventListener('keydown', g, true); }, []); }

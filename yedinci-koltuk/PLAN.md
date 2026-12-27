@@ -22,7 +22,7 @@ Her vakanın kendi mürekkep takımı var.
 ## Hikâye, 1. sezon: "Eksiler nereye gitti?"
 Dünyadaki belgelerden eksi işaretleri kayboluyor. Hırsız: her sayıyı kendi lehine yuvarlayan kurgu delege **Bay Yuvarlak**.
 Harezmî seni stajyer olarak çağırıyor. Her vakada bir eksi bulunuyor (9). Final: kasa soygunu; eksiler dünyaya geri uçuyor.
-(İşaret hatası Baran'ın gerçek zayıf noktası; hikâye bunu işliyor.)
+(İşaret hatası en sık görülen hata; hikâye bunu işliyor.)
 
 ## Vakalar (AA SL 1.1–1.9)
 1.1 Cenevre – bilimsel gösterim (10'un kuvvetleriyle sonsuz yakınlaşma; protonun eksi üssü çalınmış)
@@ -59,3 +59,12 @@ Kod dili Türkçe adlar; yorumlar kısa. İndirilen Electron zip'leri: scratchpa
 
 ## Haritanın ilk açılışı
 Haritaya ilk gelişte beş koltuk sırayla tanıtılır (`src/ui/tanitim.jsx`): adı gelir, işareti kapılıp götürülür, şehirleri kasanın şehrinden çıkan izlerle yanar. Bir kez oynar (`tanitim` alanı); eski kayıtla açılınca ilk cümle değişir. Haritadaki uçuş izleri indikten sonra geri sarılıp silinir.
+
+## Sınav salonu (1.2.0)
+IB AA SL kâğıdının biçimi: 80 puan, 90 dakika, önce 5 dakika okuma. Section A: 5–8 puanlık altı soru, 40 puan. Section B: 13–16 puanlık üç soru, 40 puan. Paper 1 hesap makinesiz.
+- `src/veri/ib.js`: 89 özgün soru tipi (P1 A 28, P1 B 17, P2 A 32, P2 B 12) ve `kagitKur`: konu payları 2021–2026 kâğıtlarının paylarına yakın, son kâğıtlarda çıkan tipler geri planda.
+- `src/sinav.js`: yarım kâğıt, süre, otomatik puanlama, not, arşiv; kanıt radara, hatalar VAR odasına. Testi `test/defter.test.mjs`.
+- `src/ui/sinav.jsx`: menü, okuma ve yazma, puan cetveli, puanlama masası, hüküm, sonuç, arşiv. `src/ui/dolap.jsx`: soru dolabı. `src/ui/dil.jsx`: sınavın dili (komutlar, kalıplar, puan harfleri); çalışma kipinde komutların altı noktalı (`src/ui/komut.jsx`), sınavda kapalı.
+- `src/kagitpdf.js` + `src/ui/kagidim.jsx`: kendi PDF'in. Soruyu "[Maximum mark: n]" yazısından bulur, şeridini keser, anahtarı eşler. Dosya IndexedDB'de kalır, bilgisayardan çıkmaz. pdf.js `v/pdfjs/` altında, yalnız gerekince yüklenir.
+- Gerçek IB soruları telifli: uygulamaya kopyalanmaz. Kullanıcı kendi elindeki kâğıdı getirir; menüde IB'nin ücretsiz örnek kâğıtlarına bağlantı var (sistem tarayıcısında açılır, `ana/main.cjs` içindeki iki adresle sınırlı).
+- 7 sınırı 100 üzerinden 80 (Kasım 2023–2025 oturumları); Mayıs 2026'da 73–75'e indi. Uygulama 80'i hedefler.

@@ -1,0 +1,8 @@
+// Sınavın dili: her komutun açıklaması ve örneği var mı, metin doğru yerden bölünüyor mu, formüller geçerli mi?
+import test from 'node:test'; import assert from 'node:assert/strict'; import katex from 'katex';
+globalThis.localStorage ??= {getItem: () => null, setItem() {}};
+const {KOMUT, KALIP, PUANDILI, ISLEM, komutBol} = await import('../src/veri/komut.js'), {IB} = await import('../src/veri/ib.js'), {soruUret} = await import('../src/veri/sorular.js');
+const P = IB.flatMap(s => soruUret(s.id, 5).parca.map(p => p.en));
+test('her komutun türü ve örneği var', () => { for (const [en, tr, ne, is, re, o] of KOMUT) { assert.ok(tr && ne && ISLEM[is], en); assert.ok(P.some(x => re.test(x)) || (o && re.test(o)), en + ': örnek yok'); } for (const [en, , , re] of KALIP) assert.ok(en === 'diagram not to scale' || P.some(x => re.test(x)) || en === 'three significant figures', en); });
+test('bölme metni bozmaz', () => { const sd = x => (komutBol(x) || [x]).map(y => typeof y === 'string' ? y : y.yaz).join(''); for (const x of P) assert.equal(sd(x), x); const ad = x => (komutBol(x) || []).filter(y => typeof y !== 'string').map(y => y.en); assert.deepEqual(ad('Hence, or otherwise, solve'), ['Hence or otherwise', 'Solve']); assert.deepEqual(ad('Hence find the exact value of '), ['Hence', 'exact value']); assert.deepEqual(ad('Show that the least number of days is'), ['Show that', 'least number']); assert.equal(komutBol('The first row has seats.'), null); });
+test('puan dilindeki formüller geçerli', () => { for (const [, , , s, L] of PUANDILI) for (const t of [s, ...L.map(x => x[0])]) katex.renderToString(t, {throwOnError: true, strict: 'error'}); });

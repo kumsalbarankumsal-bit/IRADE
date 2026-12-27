@@ -19,6 +19,7 @@ import {rng} from '../formup/lib/util.js';
 import {depo, tohumAl, say, hemenKaydet, gelenKartlar, bugun} from '../depo.js';
 import {raporMetni, panoya} from '../rapor.js';
 import {radar} from '../radar.js';
+import {dolapYaz} from '../sinav.js';
 import {ses, muzik} from '../ses.js';
 
 const AD = {2: 'Kısa oturum', 12: 'Günlük oturum', 50: 'Uzun masa'};
@@ -39,7 +40,7 @@ export function SeansEkran({dk = 12, ilk = 0, konu, kart}) {
     <AnimatePresence mode="wait">{kisi && !bit && <motion.div className={'konus ' + (q?.tur === 'hiz' ? 'ust' : '')} key={lafi.k + (q?.tur === 'hiz' ? 'h' : 'k')} initial={{opacity: 0, x: 40}} animate={{opacity: 1, x: 0}} exit={{opacity: 0, x: 40, transition: {duration: .25}}}><b>{kisi.ad}</b><span>{kisi.yer}</span><AnimatePresence mode="wait"><motion.p key={lafi.z} initial={{opacity: 0, y: 8}} animate={{opacity: 1, y: 0}} exit={{opacity: 0, transition: {duration: .15}}}>{lafi.t}</motion.p></AnimatePresence></motion.div>}</AnimatePresence>
     <div className="sahne3"><AnimatePresence mode="popLayout">
       {q?.tur === 'kart' && <motion.div key={i}><KartSor id={q.id} tepki={tepki} bant={<Bant i={i} n={Q.length} ad={KOLTUK[q.k].ad} />} bitti={r => al({tur: 'Kart', ad: BY_ID[q.id].n, bolum: q.k, ok: r.ok, ip: r.g === 2, sn: r.sn, kod: BY_ID[q.id].bk})} /></motion.div>}
-      {q?.tur === 'sinav' && <SinavKagidi key={i} id={q.id} tohum={(depo.al().tohum + i) * 7919 % 99991 + 1} bant={<Bant i={i} n={Q.length} ad="Sınav sorusu" />} bitti={(r, s) => al({tur: 'Sınav', ad: SEHIR[s.konu]?.konu || s.konu, bolum: SEHIR[s.konu]?.alan || 0, ok: r.al >= r.top * .7, ip: r.ipucu > 0, sn: r.sn, kod: s.konu, puan: [r.al, r.top]})} />}
+      {q?.tur === 'sinav' && <SinavKagidi key={i} id={q.id} tohum={(depo.al().tohum + i) * 7919 % 99991 + 1} bant={<Bant i={i} n={Q.length} ad={q.ib ? 'Sınav salonundan' : 'Sınav sorusu'} />} bitti={(r, s) => { if (q.ib) dolapYaz(q.id, r); al({tur: 'Sınav', ad: SEHIR[s.konu]?.konu || s.konu, bolum: SEHIR[s.konu]?.alan || 0, ok: r.al >= r.top * .7, ip: r.ipucu > 0, sn: r.sn, kod: s.konu, puan: [r.al, r.top]}); }} />}
       {q?.tur === 'vaka' && <VakaTeklif key={i} gec={() => setI(i + 1)} />}
       {bit && <Tutanak key="son" L={L.current} dk={dk} sn={(performance.now() - t0.current) / 1000} not0={not0} />}</AnimatePresence></div>
     <AnimatePresence mode="popLayout">{q?.tur === 'hiz' && drill && <HizSor key={i} q={drill} sira={seri.current} tepki={tepki} bitti={(ok, ms) => al({tur: 'Hız', ad: SKILL[drill.skill]?.name || drill.skill, bolum: 5, ok, sn: ms / 1000})} />}{q?.tur === 'telgraf' && <TelgrafCoz key={i} bitti={r => al({tur: 'Telgraf', ad: 'Sabah telgrafı', bolum: 5, ok: !!r.ok, sn: 0})} />}{q?.tur === 'var' && <VarPozisyon key={i} id={q.h} arsiv={q.arsiv} bitti={r => al({tur: 'VAR', ad: r.ad || 'Eski hata', bolum: 0, ok: r.ok, sn: r.sn, kurtar: !!q.h && r.ok})} />}</AnimatePresence>
