@@ -125,8 +125,11 @@ export function kureKur(motor) {
     yakin(z, sure = 1.6, ease = 'power3.inOut') { gsap.killTweensOf(zoom); return gsap.to(zoom, {v: z, duration: sure, ease}); },
     kilitle(v) { kilit = v; },
     rotaCiz(ciftler, {anim = true, r = '#c9f7df'} = {}) { rota.children.slice().forEach(c => { c.geometry.dispose(); rota.remove(c); }); ciftler.forEach(([a, b], j) => { const m = yay(yp[a], yp[b], {r}); rota.add(m); if (anim) gsap.to(m.material.uniforms.uYol, {value: 1, duration: 1.6, delay: j * .16, ease: 'power2.inOut'}); else m.material.uniforms.uYol.value = 1; }); },
+    izler: new Set(),
+    /** Havadaki izleri çabucak toplar */
+    izTopla(h = 5) { for (const t of api.izler) t.timeScale(h); },
     /** Kuyruklu yıldız a’dan b’ye gider; indikten kal saniye sonra izi geri sarılıp silinir */
-    ucus(a, b, sure = 2.2, r = '#c9f7df', kal = 1.2, g = .6) { if (a === b) return gsap.timeline(); const m = yay(yp[a], yp[b], {r, g, kalin: .0036, yuk: .3}), u = m.material.uniforms; rota.add(m); return gsap.timeline({onComplete() { rota.remove(m); m.geometry.dispose(); }}).to(u.uYol, {value: 1, duration: sure, ease: 'power2.inOut'}).to(u.uCek, {value: 1, duration: .9, ease: 'power2.in'}, '+=' + kal); },
+    ucus(a, b, sure = 2.2, r = '#c9f7df', kal = 1.2, g = .6) { if (a === b) return gsap.timeline(); const m = yay(yp[a], yp[b], {r, g, kalin: .0036, yuk: .3}), u = m.material.uniforms; rota.add(m); const z = gsap.timeline({onComplete() { rota.remove(m); m.geometry.dispose(); api.izler.delete(z); }}); api.izler.add(z); return z.to(u.uYol, {value: 1, duration: sure, ease: 'power2.inOut'}).to(u.uCek, {value: 1, duration: .9, ease: 'power2.in'}, '+=' + kal); },
     /** ekrandaki noktaya en yakın görünen şehir */
     vur(x, y, esik = 26) { let en = -1, eu = esik; const v = gv; yp.forEach((p, i) => { v.copy(p).applyMatrix4(kure.matrixWorld); const n = v.clone().normalize(); if (n.dot(kamera.position.clone().sub(v).normalize()) < .08) return; v.project(kamera); const X = (v.x * .5 + .5) * innerWidth, Y = (.5 - v.y * .5) * innerHeight, u = Math.hypot(X - x, Y - y) - (dr[i] > .5 ? 6 : 0); if (u < eu) { eu = u; en = i; } }); return en; },
     ekran(i) { const v = yp[i].clone().applyMatrix4(kure.matrixWorld).project(kamera); return [v.x * .5 + .5, .5 - v.y * .5]; },

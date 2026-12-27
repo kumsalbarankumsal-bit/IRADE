@@ -18,6 +18,6 @@ export function sigmayan(L, Y, engel = []) { const g = []; return L.map((e, i) =
 export function etiketDuzeni(kok = document) {
   const E = [...kok.querySelectorAll('.sehirE')].filter(e => e.style.visibility !== 'hidden').sort((a, b) => b.dataset.o - a.dataset.o);
   const L = E.map(e => { const r = e.getBoundingClientRect(), c = e.firstElementChild; return {x: r.left, y: r.top + 10, w: c.offsetWidth, h: c.offsetHeight, once: e.dataset.once, simdi: e.dataset.y}; });
-  const engel = [...kok.querySelectorAll('.dil button,.ustsol h1,.ustsol p,.kltl button,.sagust,.gorev')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
+  const engel = [...kok.querySelectorAll('.dil button,.muhur button,.ustsol h1,.ustsol p,.kltl button,.sagust,.gorev')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
   const Y = yerlestir(L, engel), S = sigmayan(L, Y, engel); Y.forEach((y, i) => { if (E[i].dataset.y !== y) E[i].dataset.y = y; E[i].classList.toggle('skl', S[i]); });
 }

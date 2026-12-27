@@ -38,12 +38,12 @@ export function Tanitim({Etiket, durumlar, bitti}) {
         L.forEach((k, q) => sonra(z.i, 380 + q * 115, () => { A.ucus(k0, SEHIR[k].i, 1.25, KOLTUK[z.i].r, .5, .4); ses.tik(.7 + q * .09); })); }})),
       {s: 'Elli bir şehir, beş koltuk. Hangisinden başlayacağın sana kalmış.', sure: 4.4, f() { sira(-2); A.durum(g); A.don(17, 40, 3.6, 'sine.inOut'); A.yakin(3.1, 3.6, 'sine.inOut'); A.rig.git({x: 0}, 3, 'sine.inOut'); ses.zil(); }}];
   }, []);
-  const son = () => { kim.current = -9; motor.al('kure').rig.git({x: 0}, .75, 'power2.out'); if (!depo.al().tanitim) { depo.yaz({tanitim: bugun()}); hemenKaydet(); } setAc(false); };
+  const son = () => { kim.current = -9; motor.al('kure').rig.git({x: 0}, .75, 'power2.out'); motor.al('kure').izTopla(); if (!depo.al().tanitim) { depo.yaz({tanitim: bugun()}); hemenKaydet(); } setAc(false); };
   useEffect(() => {
     const A = motor.al('kure'); sahneye('kure', {sure: 1.5, nokta: [.5, .5], murekkep: '#ffd9e6'}); kaydir(false, .01); A.kilitle(true); A.donus = false; A.sec(-1); A.zoom.v = 5.4; A.bak.lo = 88; A.bak.la = 12;
     const z = setInterval(etiketDuzeni, 240), g = e => { if (e.key === 'Escape') son(); }; addEventListener('keydown', g);
     return () => { clearInterval(z); removeEventListener('keydown', g); A.donus = true; A.kilitle(false); };
   }, []);
   return <><AnimatePresence onExitComplete={bitti}>{ac && <Film key="tanitim" kare={F} bitti={son} />}</AnimatePresence>
-    {ac && j >= 0 && <motion.div key={j} initial={{opacity: 0}} animate={{opacity: 1, transition: {delay: .8, duration: .5}}}>{SEZON[j].kodlar.map(k => <Etiket key={k} i={SEHIR[k].i} />)}</motion.div>}</>;
+    {ac && j >= 0 && <motion.div key={j} initial={{opacity: 0}} animate={{opacity: 1, transition: {delay: 1.15, duration: .5}}}>{SEZON[j].kodlar.map(k => <Etiket key={k} i={SEHIR[k].i} />)}</motion.div>}</>;
 }
