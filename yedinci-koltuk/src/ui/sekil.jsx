@@ -1,7 +1,9 @@
 // Sınav kâğıdındaki şekiller: grafik, geometri, kutu grafiği, histogram, Venn, ağaç. Çizgiler mürekkep, etiketler KaTeX.
-import {useId} from 'react';
+import {createContext, useContext, useId} from 'react';
 import {motion} from './parca.jsx';
-import {Tex} from './tex.jsx';
+import {Tex as TexH} from './tex.jsx';
+/** İngilizce kâğıtta ondalık nokta, Türkçe sayfada virgül */
+const EnB = createContext(false), Tex = p => <TexH en={useContext(EnB)} {...p} />;
 const I = 'var(--mur)', I2 = 'var(--mur2)', YON = {n: [0, -15], s: [0, 15], e: [14, 0, 'l'], w: [-14, 0, 'r'], ne: [9, -13, 'l'], nw: [-9, -13, 'r'], se: [9, 13, 'l'], sw: [-9, 13, 'r']};
 const Et = ({x, y, t, h, s = 15, r}) => <span className="skt" style={{left: x, top: y, fontSize: s, color: r, transform: `translate(${h === 'l' ? '0' : h === 'r' ? '-100%' : '-50%'},-50%)`}}><Tex t={t} /></span>;
 const Ok = ({x, y, a, r = I}) => <path d="M0 0L-8 -3.4L-6.2 0L-8 3.4Z" transform={`translate(${x} ${y}) rotate(${a})`} fill={r} />;
@@ -49,4 +51,5 @@ function Agac({s, id}) { const {dal, w = 400} = s, n = dal.reduce((a, d) => a + 
 /** Tablo: ilk satır başlık. TeX hücreler */
 function Tablo({s}) { return <table className="sktb"><tbody>{s.satir.map((r, i) => <tr key={i}>{r.map((q, j) => j === 0 && s.bas !== false || i === 0 && s.ust ? <th key={j}><Tex t={q} /></th> : <td key={j}><Tex t={q} /></td>)}</tr>)}</tbody></table>; }
 const TUR = {grafik: [Grafik, 390, 270], geo: [Geo, 340, 230], kutu: [KutuG, 430, 0], venn: [Venn, 330, 200], agac: [Agac, 400, 0]};
-export function Sekil({s, not}) { const id = 's' + useId().replace(/[^a-z0-9]/gi, ''); if (!s) return null; if (s.tur === 'tablo') return <div className="sekl tb"><Tablo s={s} /></div>; const [K, w0, h0] = TUR[s.tur], w = s.w || w0, h = s.h || h0 || (s.tur === 'kutu' ? 66 * s.veri.length + 46 : Math.max(170, s.dal.reduce((a, d) => a + (d.dal?.length || 1), 0) * 50 + 10)); return <figure className="sekl" style={{width: w}} role="img" aria-label={s.ad2 || 'Şekil'}><div style={{position: 'relative', width: w, height: h}}><K s={s} id={id} /></div>{s.olcek === false && <figcaption>{not}</figcaption>}</figure>; }
+export function Sekil({en = false, ...o}) { return <EnB.Provider value={en}><SekilIc {...o} /></EnB.Provider>; }
+function SekilIc({s, not}) { const id = 's' + useId().replace(/[^a-z0-9]/gi, ''); if (!s) return null; if (s.tur === 'tablo') return <div className="sekl tb"><Tablo s={s} /></div>; const [K, w0, h0] = TUR[s.tur], w = s.w || w0, h = s.h || h0 || (s.tur === 'kutu' ? 66 * s.veri.length + 46 : Math.max(170, s.dal.reduce((a, d) => a + (d.dal?.length || 1), 0) * 50 + 10)); return <figure className="sekl" style={{width: w}} role="img" aria-label={s.ad2 || 'Şekil'}><div style={{position: 'relative', width: w, height: h}}><K s={s} id={id} /></div>{s.olcek === false && <figcaption>{not}</figcaption>}</figure>; }

@@ -7,10 +7,11 @@ import {kasaKur} from '../sahne/kasa.js';
 import {disliKur} from '../sahne/disli.js';
 import {sahaKur} from '../sahne/saha.js';
 import {telgrafhaneKur} from '../sahne/telgrafhane.js';
+import {sinavKur} from '../sahne/sinav.js';
 import {depoKur, depo} from '../depo.js';
 import {ses} from '../ses.js';
 export let motor = null;
-export function motorKur(tuval) { motor = new Motor(tuval, {yalin: depo.al().ayar.yalin}); for (const [k, f] of Object.entries({kure: kureKur, salon: salonKur, kasa: kasaKur, disli: disliKur, saha: sahaKur, telgrafhane: telgrafhaneKur, ...VAKA_SAHNE})) motor.ekle(k, f); return motor; }
+export function motorKur(tuval) { motor = new Motor(tuval, {yalin: depo.al().ayar.yalin}); for (const [k, f] of Object.entries({kure: kureKur, salon: salonKur, kasa: kasaKur, disli: disliKur, saha: sahaKur, telgrafhane: telgrafhaneKur, sinav: sinavKur, ...VAKA_SAHNE})) motor.ekle(k, f); return motor; }
 /** Ekran durumu: rota = {ad, ...} */
 export const ekran = depoKur({rota: {ad: 'yukle'}, seans: null, kart: null, bildirim: null});
 /** Rotanın adı: ekran bununla ayırt edilir */

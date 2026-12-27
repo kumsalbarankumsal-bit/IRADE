@@ -11,7 +11,7 @@ export class Motor {
     this.r = new THREE.WebGLRenderer({canvas: tuval, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false});
     this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.toneMapping = THREE.NoToneMapping; this.r.autoClear = false;
     this.tuval = tuval; this.yalin = yalin; this.sahneler = {}; this.sahne = null; this.eski = null; this.t = 0; this.hiz = 1; this.etiket = new Set(); this.dinle = new Set();
-    this.isaret = new THREE.Vector2(0, 0); this.isaretY = new THREE.Vector2(0, 0); this.olcek = 1; this.durdu = false; this.uy = {L: [], sure: 6, son: 0, yuk: -1e9, kilit: 0, dene: null};
+    this.isaret = new THREE.Vector2(0, 0); this.isaretY = new THREE.Vector2(0, 0); this.olcek = 1; this.durdu = false; this.uyku = 29; this.uy = {L: [], sure: 6, son: 0, yuk: -1e9, kilit: 0, dene: null};
     this.dort = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)), null); this.dort.frustumCulled = false; this.dk = new THREE.Camera(); this.ds = new THREE.Scene(); this.ds.add(this.dort);
     const hf = {type: THREE.HalfFloatType, samples: yalin ? 0 : 4, depthBuffer: true};
     this.A = new THREE.WebGLRenderTarget(2, 2, hf); this.B = new THREE.WebGLRenderTarget(2, 2, hf);
@@ -99,8 +99,8 @@ void main(){
   }
   dongu(z) {
     if (this.durdu) return; this.raf = requestAnimationFrame(this.dongu); if (document.hidden) { this.son = z; return; }
-    // yirmi saniye kıpırtı yoksa (kâğıt başında çözüyorsan) sahne saniyede 30 kareyle yetinir: pil dayansın
-    const ham = z - this.son, bos = !this.sabit && z - hareketZ > 20000; if (bos && ham < 29) return; this.son = z;
+    // yirmi saniye kıpırtı yoksa (kâğıt başında çözüyorsan) sahne saniyede 30 kareyle yetinir (sınavda 16): pil dayansın
+    const ham = z - this.son, bos = !this.sabit && z - hareketZ > 20000; if (bos && ham < this.uyku) return; this.son = z;
     if (!this.sabit && !bos) this.uyarla(ham, z); this.kareCiz(Math.min(100, ham) / 1000 * this.hiz);
   }
   /** Ekran kartı yetişemiyorsa çözünürlüğü düşür, rahatlayınca geri çıkar. Ortancaya bakar: tek tük takılma ölçüyü bozmaz. */
