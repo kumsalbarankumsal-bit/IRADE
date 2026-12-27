@@ -34,6 +34,11 @@ Harezmî seni stajyer olarak çağırıyor. Her vakada bir eksi bulunuyor (9). F
 1.7 Çernobil – üs/log kuralları (yarı ömür; eksi olmazsa radyasyon artar)
 1.8 Frankfurt – sonsuz geometrik seri (kendine benzer sarmal)
 1.9 Brüksel – binom (Paskal üçgeni, oy yolları)
+2. sezon, Leonhard Euler – Fonksiyonlar (2.1–2.11): çalınan işaret kapanan parantez. Final: k1.
+3. sezon, Bîrûnî – Geometri ve trigonometri (3.1–3.8): çalınan işaret derece halkası. Final: k2.
+4. sezon, Florence Nightingale – İstatistik ve olasılık (4.1–4.12): çalınan işaret payda. Final: k3.
+5. sezon, Gottfried Leibniz – Kalkülüs (5.1–5.11): çalınan işaret türev çizgisi, dy/dx ve +C. Final: k4.
+Beş kasa açılınca kapanış filmi: işaretler dünyaya iner, altı delege yedinci koltuğa bakar, mühürlü mektup.
 Akış: Olay (elle keşif) → Ad (TR+EN, kitapçıktaki yeri) → Film (canlanan çözüm) → İmza (Satır Satır, rehberli)
 → Sınav (İngilizce + lamba, puanlı) → Vize basılır, eksi bulunur, şehir yanar, hafızaya girer.
 
@@ -41,7 +46,8 @@ Akış: Olay (elle keşif) → Ad (TR+EN, kitapçıktaki yeri) → Film (canlana
 Küre/ana ekran · Tek düğme (2/12/50 dk) · Pasaport (3B kitap, gravür vesikalık, imza, guilloché) · Satır Satır + müzik
 · Dişliler (temel onarım; birbirini döndüren dişli çarklar) · Soygun (3B kasa) · VAR Odası (kendi hataların)
 · 7 Radarı · Kitapçık refleksi · Sabah telgrafı (şifreli, hikâyeyi sürdürür) · "Canım istemiyor" · 03:30 şafak / 18:15 perde
-· Zaman kapsülü · Diğer 42 şehirde ön dosya (FormUp kartları) + hız provası · Kâğıt modu (kendi kâğıdını puanla)
+· Zaman kapsülü · Her şehirde formül turu (sezgi + dört formül) + hız provası · Kâğıt modu (kendi kâğıdını puanla)
+· Hesap makinesi (grafik, liste, binom/normal) · Koltuk seçimi: sezonlar istenen sırayla açılır
 
 ## Teknik
 Electron 45.8.2 (macOS 13+), arm64 + x64 ayrı DMG. three.js (WebGL2) tek tuval, üstünde React + motion; sinema için gsap.

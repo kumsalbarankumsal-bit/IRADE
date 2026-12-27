@@ -1,4 +1,4 @@
-// Ön dosyaların tahmin sorusu: önce sezgi, sonra formül. d: cevap, t: yakın sayılan pay, a: cevabın konuya bağlanması.
+// Formül turunun tahmin sorusu: önce sezgi, sonra formül. d: cevap, t: yakın sayılan pay, a: cevabın konuya bağlanması.
 // Tarih ve coğrafya bilgileri gerçek; "varsay" diye başlayanlar örnek sayı.
 export const ONSEZI = {
   '2.1': {s: 'Akka’dan Kerkük’e giden doğruda 100 km doğuya gidince kaç km kuzeye çıkarsın?', min: 0, max: 100, d: 33, t: 7, b: 'km', a: 'Çizgi yaklaşık 860 km doğuya, 280 km kuzeye gidiyor. Eğim 280 / 860, yani 0,33.'},

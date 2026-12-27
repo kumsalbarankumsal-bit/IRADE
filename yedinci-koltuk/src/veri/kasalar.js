@@ -92,11 +92,11 @@ export const KASA4 = {halka: [['Göster ki', 'toplam 1'], ['Çark', 'beklenen de
 /* ---------- 5: ′ ve + C ---------- */
 const V5 = ['5.3', '5.8', '5.7', '5.4', '5.11'];
 function kasa5(tohum) {
-  const r = rng(tohum), [p, q] = sec(r, [[-1, 3], [-2, 4], [1, 3], [-1, 5], [-2, 6], [1, 5], [2, 4], [-1, 7]]), T = p + q, m = 1.5 * T, e = sec(r, [-7, -5, -4, -2, 1, 3, 4, 6, 9]), k = [1, -m, 3 * p * q, e], d = tu(k), dd = tu(d), F = pf(k), n = 3 * p * q, kare = cok([1, -T, p * q]), L = cok([n, e]), y0 = F(p), h = [-1, m, 0, 0], A0 = m ** 4 / 12;
-  const lin = v => `(x${art(-v)})`, G = x => n * x + e, lo = Math.min(F(q), G(-.5), F(-.9), 0), hi = Math.max(F(p), G(0), F(m), 0), pay = (hi - lo) * .12;
+  const r = rng(tohum), [p, q] = sec(r, [[1, 3], [-1, 5], [1, 5], [2, 4], [-1, 7], [-2, 8], [1, 7], [2, 6]]), T = p + q, m = 1.5 * T, e = sec(r, [-7, -5, -4, -2, 1, 3, 4, 6, 9]), k = [1, -m, 3 * p * q, e], d = tu(k), dd = tu(d), F = pf(k), n = 3 * p * q, kare = cok([1, -T, p * q]), L = cok([n, e]), y0 = F(p), h = [-1, m, 0, 0], A0 = m ** 4 / 12;
+  const lin = v => `(x${art(-v)})`, G = x => n * x + e, x0 = p < 0 ? p - (q - p) * .16 : -.09 * m, lo = Math.min(F(q), G(x0), F(x0), F(m), 0), hi = Math.max(F(p), G(x0), F(m), 0), pay = (hi - lo) * .12;
   return {tohum, hm: false, konu: '5.8', puanTop: 12, giris: {
     en: `Let $f(x)=${cok(k)}$, for $x\\in\\mathbb{R}$. The diagram shows the graph of $f$ and the line $L$, the tangent to the graph at the point where $x=0$.`, tr: `$x\\in\\mathbb{R}$ için $f(x)=${cok(k)}$ olsun. Şekilde $f$ grafiği ile grafiğin $x=0$ noktasındaki teğeti, $L$ doğrusu var.`},
-    sekil: {tur: 'grafik', w: 390, h: 280, olcek: false, x: [Math.min(-1.6, p - 1.1), m * 1.14], y: [lo - pay, hi + pay * 1.6], egri: [{f: F, a: Math.min(-1.1, p - .7), b: m * 1.05}, {f: G, a: Math.min(-1.1, p - .7), b: m * 1.05, kes: true}], etiket: [{x: m * .5, y: G(m * .5) + pay * (n > 0 ? 1 : .9), t: 'L'}], dolgu: [{f: G, g: F, a: 0, b: m}]}, parca: bagla([
+    sekil: {tur: 'grafik', w: 390, h: 280, olcek: false, x: [x0 - .5, m * 1.14], y: [lo - pay, hi + pay * 1.6], egri: [{f: F, a: x0, b: m * 1.05}, {f: G, a: x0, b: m * 1.05, kes: true}], etiket: [{x: m * .5, y: G(m * .5) + pay * (n > 0 ? 1 : .9), t: 'L'}], dolgu: [{f: G, g: F, a: 0, b: m}]}, parca: bagla([
     {en: `Show that $f'(x)=3${lin(p)}${lin(q)}$.`, tr: `$f'(x)=3${lin(p)}${lin(q)}$ olduğunu göster.`, bil: fo(k), harfler: "f'(x), x", hedef: {tur: 'ifade', s: "f'(x)", tex: `3${lin(p)}${lin(q)}`, esnek: 1, goster: true}, puan: [M({tex: cok(d)}, 'türev almak'), A('son', 'verilen sonuca varmak')],
       ipucu: ['“Show that”: sonuç belli, puan yolda. Önce terim terim türev.', `$f'(x)=${cok(d)}$`, `3 ortak çarpan: $3(${kare})$. İçini çarpanlara ayır.`],
       cozum: [c(`f'(x)=${cok(d)}`, 'Üs öne iner, bir eksilir. Sondaki sayı kaybolur.'), c(`f'(x)=3(${kare})`, '3 ortak çarpan.'), c(`f'(x)=3${lin(p)}${lin(q)}`, 'İstenen biçim.')]},

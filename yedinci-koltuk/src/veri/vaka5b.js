@@ -55,9 +55,9 @@ export const VAKA5B = [
  adimlar: [
   {tur: 'film', kare: [
     {s: 'Kingston, Jamaika. Dünyanın en hızlı insanı bu tepelerin eteğinde çalıştı.', f: a => { a.ayar({pg: 0, m: 0, t: 0, no: 1, tg: 0, al: 0, mt: 0, iz: 0, g3: 1, ko: 1}); a.yazi({}); a.depar(true); a.bak('dag', .01); a.bak('genel', 9); }},
-    {s: 'Usain Bolt 2009’da 100 metreyi 9,58 saniyede koştu. Ortalaması saniyede 10,4 metre.', f: a => a.bak('kosu', 3)},
-    {s: 'Oysa en hızlı olduğu yer 60 ile 80 metre arasıydı: orada saniyede 12 metreyi geçti.', f: a => a.bak('pist', 3.4)},
-    {s: 'Ortalama bütün yolu anlatır, türev tek bir anı. Konumun türevi hız, hızın türevi ivme.', f: a => { a.bak('yakin', 3); a.git({pg: 1}, 1.4); a.git({t: 4}, 6, 'power1.inOut'); }},
+    {s: 'Usain Bolt 2009’da 100 metreyi 9,58 saniyede koştu. Ortalaması saniyede 10,4 metre.', f: a => a.yaris(4.6)},
+    {s: 'Oysa en hızlı olduğu yer 60 ile 80 metre arasıydı: orada saniyede 12 metreyi geçti.', f: a => { a.depar(true, -7); a.bak('pist', .01); }},
+    {s: 'Ortalama bütün yolu anlatır, türev tek bir anı. Konumun türevi hız, hızın türevi ivme.', f: a => { a.depar(false); a.bak('levha', 3); a.git({pg: 1}, 1.4); a.git({t: 4}, 6, 'power1.inOut'); }},
     {s: 'Antrenman defterinde ivme, hızın kendisi gibi yazılmış. Tepesindeki işaret düşmüş.', evrak: 'a(t)=v(t)', f: a => { a.git({pg: 0}, 1); a.bak('tribun', 4); }}]},
   {tur: 'tahmin', soru: 'Bir koşucu 40 metre gitti, sonra dönüp 40 metre geri geldi. Başladığı yerden ne kadar uzakta?', f: a => { a.depar(false); a.ayar({t: 0, pg: 0, iz: 1}); a.bak('yakin', 2); }, secenek: [{t: '80 metre', n: '80, koştuğu toplam yol. Soru nerede olduğunu soruyor.'}, {t: '0 metre', ok: true, n: 'Yer değiştirme 0, toplam yol 80. İki ayrı soru, iki ayrı cevap.', f: a => a.git({t: 3}, 5, 'power1.inOut')}, {t: '40 metre', n: 'O, en uzağa vardığı an. Sonra geri döndü.'}]},
   {tur: 'kesif', baslik: 'Koşucu ne zaman duruyor?', metin: 'Konum $s=t^3-6t^2+9t$. Zamanı yürüt; koşucunun ilk kez durduğu anı bul.', surukle: 0, denge: [{ad: 'Zaman t', min: 0, max: 4, adim: .1, ilk: 0, goster: v => `${ts(v, 1)} sn`}], basla: a => { a.depar(false); a.bak('yakin', 1.6); a.ayar({m: 0, no: 1, tg: 1, iz: 1, g3: 1, t: 0}); a.yazi({}); a.git({pg: 1}, .8); }, uygula: (a, d) => a.ayar({t: d[0]}),
