@@ -25,7 +25,7 @@ export function SoygunEkran() {
   const d = depo.kullan(), A = motor.al('kasa').api, sz = useRef(depo.al().sezon || 0).current, K = KASA[sz], Z = SEZON[sz], KY = kasaAl(d, sz), VIZE = K.vize, viz = halkalar(d, sz), tam = useRef(viz.every(Boolean)).current, prova = viz[0] && viz[2], n = tam ? 5 : 3;
   const [as, setAs] = useState('plan'), [tohum, setTohum] = useState(0), [i, setI] = useState(0), [r, setR] = useState(null), [l, setL] = useState(0), [yazi, setYazi] = useState(null), cik = useRef(0), z = useRef([]);
   const sonra = (ms, f) => z.current.push(setTimeout(f, ms));
-  const soru = useMemo(() => { if (!tohum) return null; const q = K.soru(tohum), p = q.parca.slice(0, n); return {...q, parca: p, puanTop: p.reduce((a, x) => a + x.puan.length, 0)}; }, [tohum]);
+  const soru = useMemo(() => { if (!tohum) return null; const q = K.soru(tohum), p = q.parca.slice(0, n).map((x, i) => ({...x, konu: x.konu || VIZE[i]})); return {...q, parca: p, puanTop: p.reduce((a, x) => a + x.puan.length, 0)}; }, [tohum]);
   useEffect(() => { A.tur(sz); A.sifirla(); A.kilit = k => { ses.gurle(.9); ses.disli(); }; sahneye('kasa', {murekkep: '#ffd98a', nokta: [.9, .7]}); A.bak('genel', .01); kaydir(true, 1.2, 530); muzik.basla(2, 1); return () => { z.current.forEach(clearTimeout); muzik.dur(); A.kilit = null; kaydir(false, .8); hemenKaydet(); }; }, []);
   useEffect(() => { const g = e => { if (e.key !== 'Escape') return; if (as === 'soru' && performance.now() - cik.current > 3500) { cik.current = performance.now(); bildir('Çıkarsan halkalar başa döner. Çıkmak için Esc’e bir daha bas.'); } else git('kure'); }; addEventListener('keydown', g); return () => removeEventListener('keydown', g); }, [as]);
   useLambaTusu(setL);
