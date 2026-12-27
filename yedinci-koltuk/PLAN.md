@@ -68,3 +68,6 @@ IB AA SL kâğıdının biçimi: 80 puan, 90 dakika, önce 5 dakika okuma. Secti
 - `src/kagitpdf.js` + `src/ui/kagidim.jsx`: kendi PDF'in. Soruyu "[Maximum mark: n]" yazısından bulur, şeridini keser, anahtarı eşler. Dosya IndexedDB'de kalır, bilgisayardan çıkmaz. pdf.js `v/pdfjs/` altında, yalnız gerekince yüklenir.
 - Gerçek IB soruları telifli: uygulamaya kopyalanmaz. Kullanıcı kendi elindeki kâğıdı getirir; menüde IB'nin ücretsiz örnek kâğıtlarına bağlantı var (sistem tarayıcısında açılır, `ana/main.cjs` içindeki iki adresle sınırlı).
 - 7 sınırı 100 üzerinden 80 (Kasım 2023–2025 oturumları); Mayıs 2026'da 73–75'e indi. Uygulama 80'i hedefler.
+
+## Yazı boyutu (1.2.1)
+`src/boyut.js`: %100 pencereye göre ölçeklenir. Seçilen oran önce bütün ekrana verilir (düzen 1080×680 altına inmeden), kalanı `--r` ile yalnız kâğıtlara. Menüdeki Büyüt/Küçült aynı ayarı değiştirir.

@@ -1,0 +1,3 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import {boyutHesap, BOYUTLAR} from '../src/boyut.js';
+test('her pencerede seçilen oran tutar, düzen 1080×680 altına inmez', () => { for (const [w, h] of [[1080, 680], [1440, 900], [1920, 1080], [2560, 1440], [3840, 2160]]) { const t = boyutHesap(w, h, 1); for (const b of BOYUTLAR) { const {z, r} = boyutHesap(w, h, b); assert.ok(Math.abs(z * r / (t.z * t.r) - b) < .01); assert.ok(w / z >= 1079 && h / z >= 679); assert.ok(r >= 1); } } });
+test('4K’da %100 kendiliğinden büyür', () => assert.equal(boyutHesap(3840, 2160, 1).z, 2.4));
