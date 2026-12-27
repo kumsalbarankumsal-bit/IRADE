@@ -99,6 +99,8 @@ export const bilir = (e, ad) => ad in e || (ad.includes('(') && e['P()']?.(ad) !
 export const kopya = a => { if (!a || typeof a !== 'object') return a; if (Array.isArray(a)) return a.map(kopya); const o = {}; for (const k in a) o[k] = kopya(a[k]); return o; };
 const fak = n => { if (n < 0 || Math.abs(n - Math.round(n)) > 1e-9 || n > 170) return NaN; let r = 1; for (let i = 2; i <= Math.round(n); i++) r *= i; return r; };
 export const komb = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; k = Math.min(k, n - k); for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+/** Üst sayı eksi ya da kesirliyse genel tanım: n(n − 1)…(n − k + 1) bölü k! (denklemin elenecek kökü böyle sınanır) */
+const kombG = (n, k) => { if (Number.isInteger(n) && n >= 0) return komb(n, k); if (!Number.isInteger(k) || k < 0 || k > 80) return NaN; let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
 /* Uyarlanan Gauss–Kronrod: köşeli eğrilerde (|v|) de tutar */
 const GK = [[.991455371120813, .022935322010529, 0], [.949107912342759, .063092092629979, .129484966168870], [.864864423359769, .104790010322250, 0], [.741531185599394, .140653259715525, .279705391489277], [.586087235467691, .169004726639267, 0], [.405845151377397, .190350578064785, .381830050505119], [.207784955007898, .204432940075298, 0], [0, .209482141084728, .417959183673469]];
 export function integre(f, a, b, d = 0) { const m = (a + b) / 2, h = (b - a) / 2; let k = 0, g = 0; for (const [x, wk, wg] of GK) { const v = x ? f(m - h * x) + f(m + h * x) : f(m); k += wk * v; g += wg * v; } k *= h; g *= h; if (Number.isNaN(k)) return NaN; if (Math.abs(k - g) < 1e-12 * Math.max(1, Math.abs(k)) || d > 26) return k; return integre(f, a, m, d + 1) + integre(f, m, b, d + 1); }
@@ -122,7 +124,7 @@ export function deger(a, e = {}) {
     case 'ln': { const x = deger(a.a, e); return x <= 0 ? NaN : Math.log(x); }
     case 'mut': return Math.abs(deger(a.a, e));
     case 'fak': return fak(deger(a.a, e));
-    case 'bin': return komb(deger(a.a, e), deger(a.b, e));
+    case 'bin': return kombG(deger(a.a, e), deger(a.b, e));
     case 'fn': { const x = deger(a.a, e), r = e['°'] ? Math.PI / 180 : 1; if (a.ad.startsWith('arc')) return ({arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan})[a.ad](Math.abs(x) > 1 && Math.abs(x) < 1 + 1e-12 ? Math.sign(x) : x) / r; const y = ({sin: Math.sin, cos: Math.cos, tan: Math.tan})[a.ad](x * r); return Math.abs(y) < 1e-15 ? 0 : a.ad === 'tan' && Math.abs(y) > 1e14 ? NaN : y; }
     case 'cag': { const x = deger(a.a, e), p = a.ad.split('∘'); let v = x; for (const f of p.reverse()) { if (typeof e[f] !== 'function') return NaN; v = e[f](v, e); } return v; }
     case 'int': return integre(t => deger(a.g, {...e, [a.x]: t}), deger(a.a, e), deger(a.b, e));

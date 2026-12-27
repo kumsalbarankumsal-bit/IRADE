@@ -26,3 +26,12 @@ test('yuvarlama: tam sayı cevapta yakın sayı geçmez, gerçek yuvarlama geçe
   const F = {bil: {F: 1647.0095}, hedef: {s: 'F', v: 1647.0095, tur: '3ab'}, puan: []}; as.equal(denetle('F=1647.01', F).durum, 'son'); as.equal(denetle('F=1650', F).durum, 'son'); as.equal(denetle('F=1647', F).durum, 'son'); as.equal(denetle('F=1660', F).durum, 'yanlis');
   const B = {bil: {m: 5.3941e-13}, hedef: {s: 'm', v: 5.3941e-13, tur: 'bilim'}, puan: []}; as.equal(denetle('m=5.39\\times10^{-13}', B).durum, 'son'); as.equal(denetle('m=5.4\\times10^{-13}', B).durum === 'son', false); as.equal(denetle('m=5.45\\times10^{-13}', B).durum, 'yanlis');
 });
+
+test('zincir satırda son parça sayılır; “göster” sorusu yolu ister', () => {
+  const p = {bil: {'θ': Math.acos(-.25)}, harfler: 'θ', hedef: {s: '\\cos\\theta', v: -.25, tur: 'tam', goster: true}, puan: [], ipucu: []};
+  as.equal(denetle('\\cos\\theta=-\\frac{1}{4}', p, []).durum, 'bos');
+  as.equal(denetle('\\cos\\theta=\\frac{4+9-16}{12}=-\\frac{1}{4}', p, []).durum, 'son');
+  const q = {...p, hedef: {...p.hedef, goster: false}};
+  as.equal(denetle('\\cos\\theta=\\frac{-3}{12}=-\\frac{1}{4}', q, []).durum, 'son');
+  as.equal(denetle('\\cos\\theta=\\frac{-3}{12}', q, []).durum, 'ok');
+});
