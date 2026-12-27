@@ -1,0 +1,11 @@
+// Kâğıt kurucu: 80 puan, dengeli konular, tekrarsız, tohumlu
+import test from 'node:test'; import assert from 'node:assert/strict';
+import {IB, kagitKur, olcu, dagilim, DKP} from '../src/veri/ib.js';
+import {SORU, soruUret} from '../src/veri/sorular.js';
+test('her tipin puanı tohumdan bağımsız', () => { for (const s of IB) for (const t of [2, 77, 4242]) assert.equal(soruUret(s.id, t).puanTop, olcu(s.id).top, s.id); });
+for (const kagit of [1, 2]) {
+  test(`Paper ${kagit}: tam kâğıt`, () => { for (let t = 1; t <= 60; t++) { const K = kagitKur({kagit, tohum: t * 37}); assert.equal(K.top, 80); assert.equal(K.dk, 90); const a = K.sorular.filter(x => x.bolum === 'A'), b = K.sorular.filter(x => x.bolum === 'B'); assert.equal(b.length, 3); assert.equal(a.length, 6); assert.equal(new Set(K.sorular.map(x => x.id)).size, 9); assert(K.sorular.slice(0, 6).every(x => x.bolum === 'A')); for (const s of K.sorular) { assert.equal(SORU[s.id].ib.kagit, kagit); assert.equal(SORU[s.id].ib.bolum, s.bolum); assert.equal(soruUret(s.id, s.tohum).puanTop, s.puan); } const d = dagilim(K.sorular); d.forEach((v, i) => assert(v >= 5, `${kagit}/${t}: konu ${i} yalnız ${v} puan`)); assert.equal(d.reduce((x, y) => x + y), 80); } });
+  test(`Paper ${kagit}: yarım kâğıtlar`, () => { for (let t = 1; t <= 40; t++) { const A = kagitKur({kagit, tur: 'A', tohum: t}), B = kagitKur({kagit, tur: 'B', tohum: t}); assert.equal(A.top, 40); assert.equal(A.dk, 45); assert(A.sorular.every(x => x.bolum === 'A')); assert.equal(B.sorular.length, 3); assert(B.top >= 40 && B.top <= 46); assert.equal(B.dk, Math.round(B.top * DKP)); } });
+  test(`Paper ${kagit}: art arda kâğıtlar`, () => { let g = []; const son = []; for (let i = 0; i < 12; i++) { const K = kagitKur({kagit, tohum: 500 + i * 13, gecmis: g}), l = K.sorular.map(x => x.id); assert.equal(K.top, 80); if (g[0]) assert.equal(l.filter(x => g[0].includes(x)).length, 0, 'bir önceki kâğıttan tip geldi'); if (g[1]) son.push(l.filter(x => g[1].includes(x)).length); g = [l, ...g]; } assert(son.reduce((a, b) => a + b, 0) <= son.length, 'iki öncekinden çok tip geliyor: ' + son); const hepsi = new Set(g.flat()); assert(hepsi.size > 30, 'çeşit az: ' + hepsi.size); });
+}
+test('aynı tohum aynı kâğıt', () => assert.deepEqual(kagitKur({kagit: 1, tohum: 9}), kagitKur({kagit: 1, tohum: 9})));
